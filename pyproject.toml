@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "enterprise-ai-platform"
+version = "0.1.0"
+description = "Production-grade Enterprise AI Platform built with FastAPI, SQLAlchemy, LangChain, LangGraph, and modern cloud-native technologies."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+authors = [
+    { name = "Dipesh Pal" }
+]
+
+dependencies = [
+    "fastapi>=0.116",
+    "uvicorn[standard]>=0.35",
+    "pydantic[email]>=2.11",
+    "pydantic-settings>=2.10",
+    "sqlalchemy>=2.0",
+    "greenlet>=3.2",
+    "alembic>=1.16",
+    "psycopg[binary]>=3.2",
+    "structlog>=25.4",
+    "python-jose[cryptography]>=3.5",
+    "bcrypt>=5.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.4",
+    "pytest-asyncio>=1.1",
+    "httpx>=0.28",
+    "black>=25.1",
+    "ruff>=0.12",
+    "mypy>=1.17",
+]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+exclude = [
+    "tests*",
+    "docs*",
+    "docker*",
+    "terraform*",
+    "kubernetes*",
+    "alembic*",
+]
