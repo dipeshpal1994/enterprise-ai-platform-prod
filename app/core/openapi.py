@@ -8,11 +8,13 @@ The generated schema is cached after the first request to avoid
 rebuilding it on every access.
 """
 
+from typing import Any
+
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 
 
-def custom_openapi(app: FastAPI) -> dict:
+def custom_openapi(app: FastAPI) -> dict[str, Any]:
     """
     Generate and cache the OpenAPI schema.
 
@@ -62,9 +64,7 @@ Features include:
         "url": "https://opensource.org/licenses/MIT",
     }
 
-    openapi_schema["info"]["termsOfService"] = (
-        "https://example.com/terms"
-    )
+    openapi_schema["info"]["termsOfService"] = "https://example.com/terms"
 
     openapi_schema["externalDocs"] = {
         "description": "Project Documentation",

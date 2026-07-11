@@ -13,12 +13,6 @@ Future feature routers will be registered here, including:
 - Monitoring
 """
 
-"""
-API Version 1 router.
-
-This router aggregates all endpoints belonging to API version 1.
-"""
-
 from fastapi import APIRouter
 
 from app.api.v1.endpoints.health import router as health_router
@@ -27,6 +21,7 @@ router = APIRouter()
 
 router.include_router(
     health_router,
+    tags=["Health"],
 )
 
 #
@@ -34,5 +29,4 @@ router.include_router(
 #
 # router.include_router(auth.router, prefix="/auth", tags=["Authentication"])
 # router.include_router(users.router, prefix="/users", tags=["Users"])
-# router.include_router(health.router, tags=["Health"])
 #

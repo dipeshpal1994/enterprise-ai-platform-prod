@@ -9,12 +9,8 @@ auditing, and ownership of future AI resources.
 
 from __future__ import annotations
 
-from sqlalchemy import Boolean
-from sqlalchemy import String
-from sqlalchemy import UniqueConstraint
-from sqlalchemy import text
-from sqlalchemy.orm import Mapped
-from sqlalchemy.orm import mapped_column
+from sqlalchemy import Boolean, String, UniqueConstraint, text
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import BaseModel
 
@@ -65,10 +61,4 @@ class User(BaseModel):
         """
         Return a readable representation of the entity.
         """
-        return (
-            "User("
-            f"id={self.id}, "
-            f"email='{self.email}', "
-            f"is_active={self.is_active}"
-            ")"
-        )
+        return f"User(id={self.id}, email='{self.email}', is_active={self.is_active})"

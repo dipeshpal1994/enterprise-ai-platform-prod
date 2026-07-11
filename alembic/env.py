@@ -19,20 +19,18 @@ from __future__ import annotations
 import asyncio
 from logging.config import fileConfig
 
-from alembic import context
-from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine
-
-from app.core.config import settings
-from app.db.base import Base
-from app.db.engine import create_engine
 
 # Import all ORM models so that SQLAlchemy registers them with Base.metadata.
 #
 # As new models are added under app.models, importing the package here ensures
 # they are included during Alembic's autogeneration process.
 import app.models  # noqa: F401
+from alembic import context
+from app.core.config import settings
+from app.db.base import Base
+from app.db.engine import create_engine
 
 # ---------------------------------------------------------------------------
 # Alembic Configuration
@@ -54,6 +52,7 @@ target_metadata = Base.metadata
 # ---------------------------------------------------------------------------
 # Offline Migrations
 # ---------------------------------------------------------------------------
+
 
 def run_migrations_offline() -> None:
     """
@@ -78,6 +77,7 @@ def run_migrations_offline() -> None:
 # ---------------------------------------------------------------------------
 # Online Migrations
 # ---------------------------------------------------------------------------
+
 
 def do_run_migrations(connection: Connection) -> None:
     """

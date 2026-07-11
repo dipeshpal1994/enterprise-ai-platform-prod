@@ -17,7 +17,7 @@ Example:
 
 from functools import lru_cache
 
-from pydantic import Field, computed_field
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -154,7 +154,6 @@ class Settings(BaseSettings):
 
     openai_api_key: str = ""
 
-    @computed_field
     @property
     def database_url(self) -> str:
         """

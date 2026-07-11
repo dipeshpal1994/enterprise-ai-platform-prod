@@ -52,6 +52,7 @@ PrimaryKey = Annotated[
 # Declarative Base
 # ---------------------------------------------------------------------------
 
+
 class Base(DeclarativeBase):
     """
     Root declarative base for all ORM models.
@@ -63,6 +64,7 @@ class Base(DeclarativeBase):
 # ---------------------------------------------------------------------------
 # Mixins
 # ---------------------------------------------------------------------------
+
 
 class TimestampMixin:
     """

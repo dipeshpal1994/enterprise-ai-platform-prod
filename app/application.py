@@ -18,12 +18,12 @@ supports multiple runtime environments.
 
 from fastapi import FastAPI
 
-from app.core.config import settings
-from app.core.lifespan import lifespan
 from app.api.router import api_router
-from app.core.openapi import custom_openapi
-from app.core.middleware import register_middleware
+from app.core.config import settings
 from app.core.exception_handlers import register_exception_handlers
+from app.core.lifespan import lifespan
+from app.core.middleware import register_middleware
+from app.core.openapi import custom_openapi
 
 
 def create_application() -> FastAPI:
@@ -46,28 +46,17 @@ def create_application() -> FastAPI:
     )
 
     register_middleware(app)
-    
+
     register_exception_handlers(app)
 
-    #
-    # Future tasks will register:
-    #
-    # - lifespan
-    # - middleware
-    # - exception handlers
-    # - routers
-    #
-
     app.include_router(
         api_router,
         prefix="/api",
     )
 
-    app.include_router(
-        api_router,
-        prefix="/api",
-    )
+    def openapi() -> dict[str, object]:
+        return custom_openapi(app)
 
-    app.openapi = lambda: custom_openapi(app)
+    app.openapi = openapi  # type: ignore[method-assign]
 
     return app

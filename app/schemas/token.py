@@ -31,8 +31,4 @@ class TokenPayload(BaseModel):
         Return custom claims excluding standard JWT fields.
         """
         excluded = {"sub", "type", "exp", "iat"}
-        return {
-            key: value
-            for key, value in self.model_dump().items()
-            if key not in excluded
-        }
+        return {key: value for key, value in self.model_dump().items() if key not in excluded}

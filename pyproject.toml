@@ -35,6 +35,7 @@ dev = [
     "black>=25.1",
     "ruff>=0.12",
     "mypy>=1.17",
+    "types-python-jose",
 ]
 
 [tool.black]
@@ -68,4 +69,5 @@ exclude = [
     "terraform*",
     "kubernetes*",
     "alembic*",
+    "alembic/versions",
 ]
