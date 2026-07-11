@@ -54,6 +54,17 @@ class LoginRequest(BaseModel):
     )
 
 
+class RefreshTokenRequest(BaseModel):
+    """
+   Refresh access token request.
+    """
+
+    refresh_token: str = Field(
+        ...,
+        description="Refresh token.",
+    )
+
+
 class TokenResponse(BaseModel):
     """
     Authentication response.

@@ -5,12 +5,16 @@ Authentication endpoints.
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from jose import JWTError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security.dependencies import get_current_active_user
 from app.db.session import get_db_session
+from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import (
     LoginRequest,
+    RefreshTokenRequest,
     RegisterRequest,
     TokenResponse,
     UserResponse,
@@ -81,3 +85,54 @@ async def login(
         access_token=access_token,
         refresh_token=refresh_token,
     )
+
+
+@router.post(
+    "/refresh",
+    response_model=TokenResponse,
+)
+async def refresh_token(
+    request: RefreshTokenRequest,
+    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+) -> TokenResponse:
+    """
+    Generate a new access token using a refresh token.
+    """
+
+    repository = UserRepository(session)
+    service = AuthService(repository)
+
+    try:
+        access_token = await service.refresh_access_token(
+            request.refresh_token,
+        )
+
+    except JWTError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid refresh token.",
+        ) from exc
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+        ) from exc
+
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=request.refresh_token,
+    )
+
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+)
+async def get_me(
+    current_user: User = Depends(get_current_active_user),  # noqa: B008
+) -> UserResponse:
+    """
+    Return the currently authenticated user.
+    """
+    return UserResponse.model_validate(current_user)
