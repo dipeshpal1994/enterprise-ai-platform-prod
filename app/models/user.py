@@ -9,9 +9,10 @@ auditing, and ownership of future AI resources.
 
 from __future__ import annotations
 
-from sqlalchemy import Boolean, String, UniqueConstraint, text
+from sqlalchemy import Boolean, Enum, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.security.roles import UserRole
 from app.db import BaseModel
 
 
@@ -55,6 +56,17 @@ class User(BaseModel):
         Boolean,
         nullable=False,
         server_default=text("false"),
+    )
+
+    role: Mapped[UserRole] = mapped_column(
+        Enum(
+            UserRole,
+            name="user_role",
+            native_enum=True,
+        ),
+        nullable=False,
+        default=UserRole.USER,
+        server_default=UserRole.USER.value,
     )
 
     def __repr__(self) -> str:

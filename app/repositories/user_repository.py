@@ -12,6 +12,7 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security.roles import UserRole
 from app.models.user import User
 
 
@@ -55,6 +56,7 @@ class UserRepository:
         email: str,
         hashed_password: str,
         full_name: str,
+        role: UserRole = UserRole.USER,
         is_active: bool = True,
         is_superuser: bool = False,
     ) -> User:
@@ -65,6 +67,7 @@ class UserRepository:
             email=email,
             hashed_password=hashed_password,
             full_name=full_name,
+            role=role,
             is_active=is_active,
             is_superuser=is_superuser,
         )

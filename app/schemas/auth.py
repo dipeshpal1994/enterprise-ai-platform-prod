@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from app.core.security.roles import UserRole
+
 
 class RegisterRequest(BaseModel):
     """
@@ -80,3 +82,5 @@ class UserResponse(BaseModel):
     is_active: bool
 
     is_superuser: bool
+
+    role: UserRole
