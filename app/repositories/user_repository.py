@@ -92,3 +92,21 @@ class UserRepository:
         await self.session.refresh(user)
 
         return user
+
+    async def commit(self) -> None:
+        """
+        Commit the current transaction.
+        """
+        await self.session.commit()
+
+    async def rollback(self) -> None:
+        """
+        Roll back the current transaction.
+        """
+        await self.session.rollback()
+
+    async def refresh(self, user: User) -> None:
+        """
+        Refresh a user from the database.
+        """
+        await self.session.refresh(user)
