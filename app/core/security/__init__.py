@@ -29,6 +29,12 @@ from app.core.security.password_validator import (
     PasswordValidator,
     password_validator,
 )
+from app.core.security.permissions import (
+    require_admin,
+    require_role,
+    require_superuser,
+    require_user,
+)
 from app.core.security.refresh_token import (
     RefreshTokenManager,
     refresh_token_manager,
@@ -46,4 +52,8 @@ __all__ = [
     "RefreshTokenManager",
     "refresh_token_manager",
     "UserRole",
+    "require_role",
+    "require_user",
+    "require_admin",
+    "require_superuser",
 ]
