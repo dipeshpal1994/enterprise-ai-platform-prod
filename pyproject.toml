@@ -71,3 +71,8 @@ exclude = [
     "alembic*",
     "alembic/versions",
 ]
+
+ignore = [
+    "E501",
+    "B008",
+]

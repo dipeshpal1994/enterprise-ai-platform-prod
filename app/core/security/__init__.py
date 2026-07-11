@@ -22,6 +22,12 @@ password_validator
     Enterprise password policy validation.
 """
 
+from app.core.security.dependencies import (
+    get_current_active_user,
+    get_current_superuser,
+    get_current_user,
+    oauth2_scheme,
+)
 from app.core.security.hashing import PasswordHasher, password_hasher
 from app.core.security.jwt import JWTManager, jwt_manager
 from app.core.security.password_validator import (
@@ -44,4 +50,8 @@ __all__ = [
     "jwt_manager",
     "RefreshTokenManager",
     "refresh_token_manager",
+    "oauth2_scheme",
+    "get_current_user",
+    "get_current_active_user",
+    "get_current_superuser",
 ]
