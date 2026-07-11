@@ -5,6 +5,7 @@ Authentication endpoints.
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
 from jose import JWTError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -79,6 +80,44 @@ async def login(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(exc),
+        ) from exc
+
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+    )
+
+
+@router.post(
+    "/token",
+    response_model=TokenResponse,
+    summary="OAuth2 password login",
+)
+async def oauth2_login(
+    form_data: OAuth2PasswordRequestForm = Depends(),  # noqa: B008
+    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+) -> TokenResponse:
+    """
+    OAuth2-compatible login endpoint.
+
+    Used by Swagger UI's Authorize button.
+
+    Username field represents the user's email address.
+    """
+
+    repository = UserRepository(session)
+    service = AuthService(repository)
+
+    try:
+        access_token, refresh_token = await service.authenticate(
+            email=form_data.username,
+            password=form_data.password,
+        )
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail=str(exc),
+            headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
     return TokenResponse(

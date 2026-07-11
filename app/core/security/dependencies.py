@@ -22,7 +22,7 @@ from app.services.user_service import UserService
 # OAuth2 Bearer authentication.
 #
 oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="/api/v1/auth/login",
+    tokenUrl="/api/v1/auth/token",
 )
 
 

@@ -25,6 +25,7 @@ dependencies = [
     "structlog>=25.4",
     "python-jose[cryptography]>=3.5",
     "bcrypt>=5.0",
+    "python-multipart>=0.0.20",
 ]
 
 [project.optional-dependencies]
@@ -48,6 +49,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -70,9 +72,4 @@ exclude = [
     "kubernetes*",
     "alembic*",
     "alembic/versions",
-]
-
-ignore = [
-    "E501",
-    "B008",
 ]
