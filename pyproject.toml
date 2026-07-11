@@ -54,6 +54,7 @@ ignore = ["E501", "B008"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+python_files = ["test_*.py"]
 
 [tool.mypy]
 python_version = "3.12"
