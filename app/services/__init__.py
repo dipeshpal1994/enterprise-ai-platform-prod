@@ -2,10 +2,10 @@
 Application services.
 """
 
-from app.services.authentication_service import AuthenticationService
+from app.services.auth_service import AuthService
 from app.services.user_service import UserService
 
 __all__ = [
-    "AuthenticationService",
+    "AuthService",
     "UserService",
 ]

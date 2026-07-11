@@ -20,7 +20,7 @@ from app.repositories.user_repository import UserRepository
 logger = get_logger(__name__)
 
 
-class AuthenticationService:
+class AuthService:
     """
     Authentication business logic.
     """
