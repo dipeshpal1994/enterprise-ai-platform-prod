@@ -9,6 +9,13 @@ from fastapi.security import OAuth2PasswordRequestForm
 from jose import JWTError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import (
+    InvalidCredentialsError,
+    InvalidRefreshTokenError,
+    UserAlreadyExistsError,
+    UserInactiveError,
+    UserNotFoundError,
+)
 from app.core.security.dependencies import get_current_active_user
 from app.db.session import get_db_session
 from app.models.user import User
@@ -47,7 +54,7 @@ async def register(
             password=request.password,
             full_name=request.full_name,
         )
-    except ValueError as exc:
+    except UserAlreadyExistsError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
@@ -76,7 +83,10 @@ async def login(
             email=request.email,
             password=request.password,
         )
-    except ValueError as exc:
+    except (
+        InvalidCredentialsError,
+        UserInactiveError,
+    ) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(exc),
@@ -113,7 +123,10 @@ async def oauth2_login(
             email=form_data.username,
             password=form_data.password,
         )
-    except ValueError as exc:
+    except (
+        InvalidCredentialsError,
+        UserInactiveError,
+    ) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(exc),
@@ -152,7 +165,11 @@ async def refresh_token(
             detail="Invalid refresh token.",
         ) from exc
 
-    except ValueError as exc:
+    except (
+        InvalidRefreshTokenError,
+        UserNotFoundError,
+        UserInactiveError,
+    ) as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(exc),

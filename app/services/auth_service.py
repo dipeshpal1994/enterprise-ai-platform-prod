@@ -7,8 +7,13 @@ authentication, and token generation.
 
 from __future__ import annotations
 
-from jose import JWTError
-
+from app.core.exceptions import (
+    InvalidCredentialsError,
+    InvalidRefreshTokenError,
+    UserAlreadyExistsError,
+    UserInactiveError,
+    UserNotFoundError,
+)
 from app.core.logging import get_logger
 from app.core.security.hashing import password_hasher
 from app.core.security.jwt import jwt_manager
@@ -48,7 +53,9 @@ class AuthService:
         password_validator.validate(password)
 
         if await self._repository.exists_by_email(email):
-            raise ValueError("Email already registered.")
+            raise UserAlreadyExistsError(
+                "Email already registered.",
+            )
 
         hashed_password = password_hasher.hash(password)
 
@@ -90,7 +97,9 @@ class AuthService:
                 "Authentication failed.",
                 email=email,
             )
-            raise ValueError("Invalid email or password.")
+            raise InvalidCredentialsError(
+                "Invalid email or password.",
+            )
 
         if not password_hasher.verify(
             password,
@@ -100,10 +109,14 @@ class AuthService:
                 "Authentication failed.",
                 email=email,
             )
-            raise ValueError("Invalid email or password.")
+            raise InvalidCredentialsError(
+                "Invalid email or password.",
+            )
 
         if not user.is_active:
-            raise ValueError("User account is disabled.")
+            raise UserInactiveError(
+                "User account is disabled.",
+            )
 
         access_token = jwt_manager.create_access_token(
             subject=str(user.id),
@@ -135,17 +148,23 @@ class AuthService:
         subject = refresh_token_manager.get_subject(payload)
 
         if subject is None:
-            raise JWTError("Invalid refresh token.")
+            raise InvalidRefreshTokenError(
+                "Invalid refresh token.",
+            )
 
         user = await self._repository.get_by_id(
             int(subject),
         )
 
         if user is None:
-            raise ValueError("User not found.")
+            raise UserNotFoundError(
+                "User not found.",
+            )
 
         if not user.is_active:
-            raise ValueError("User account is disabled.")
+            raise UserInactiveError(
+                "User account is disabled.",
+            )
 
         return jwt_manager.create_access_token(
             subject=str(user.id),
