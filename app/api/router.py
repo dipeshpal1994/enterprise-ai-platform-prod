@@ -1,11 +1,7 @@
 """
 Root API router.
 
-This module exposes the application's top-level API router and aggregates
-all versioned API routers.
-
-Future API versions (v2, v3, etc.) can be added here without changing the
-application factory.
+Aggregates all API versions.
 """
 
 from fastapi import APIRouter
