@@ -79,15 +79,19 @@ class ProjectService:
         self,
         *,
         owner_id: int,
+        search: str | None,
+        status: ProjectStatus | None,
         page: int,
         page_size: int,
     ) -> tuple[list[AIProject], int]:
         """
-        List projects for a user.
+        List projects.
         """
 
         return await self._repository.list_by_owner(
             owner_id=owner_id,
+            search=search,
+            status=status,
             page=page,
             page_size=page_size,
         )

@@ -35,6 +35,27 @@ class ProjectUpdate(BaseModel):
     status: ProjectStatus | None = None
 
 
+class ProjectFilter(BaseModel):
+    """
+    Project search and filtering parameters.
+    """
+
+    search: str | None = None
+
+    status: ProjectStatus | None = None
+
+    page: int = Field(
+        default=1,
+        ge=1,
+    )
+
+    page_size: int = Field(
+        default=20,
+        ge=1,
+        le=100,
+    )
+
+
 class ProjectResponse(BaseModel):
     """Project response."""
 

@@ -43,30 +43,55 @@ class ProjectRepository:
         self,
         *,
         owner_id: int,
+        search: str | None,
+        status: ProjectStatus | None,
         page: int,
         page_size: int,
     ) -> tuple[list[AIProject], int]:
         """
-        Retrieve projects belonging to an owner.
+        Retrieve projects with filtering and pagination.
         """
 
-        total_stmt = (
+        stmt = select(AIProject).where(AIProject.owner_id == owner_id)
+
+        count_stmt = (
             select(func.count()).select_from(AIProject).where(AIProject.owner_id == owner_id)
         )
 
-        total = await self.session.scalar(total_stmt)
+        if search:
+            pattern = f"%{search.strip()}%"
+
+            stmt = stmt.where(
+                AIProject.name.ilike(pattern),
+            )
+
+            count_stmt = count_stmt.where(
+                AIProject.name.ilike(pattern),
+            )
+
+        if status is not None:
+            stmt = stmt.where(
+                AIProject.status == status,
+            )
+
+            count_stmt = count_stmt.where(
+                AIProject.status == status,
+            )
 
         stmt = (
-            select(AIProject)
-            .where(AIProject.owner_id == owner_id)
-            .order_by(AIProject.created_at.desc())
+            stmt.order_by(AIProject.created_at.desc())
             .offset((page - 1) * page_size)
             .limit(page_size)
         )
 
+        total = await self.session.scalar(count_stmt)
+
         result = await self.session.execute(stmt)
 
-        return list(result.scalars().all()), total or 0
+        return (
+            list(result.scalars().all()),
+            total or 0,
+        )
 
     async def create(
         self,

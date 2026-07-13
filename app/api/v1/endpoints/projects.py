@@ -2,11 +2,10 @@
 Project endpoints.
 """
 
-from __future__ import annotations
-
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.enums import ProjectStatus
 from app.core.security.dependencies import get_current_active_user
 from app.db.session import get_db_session
 from app.models.user import User
@@ -44,7 +43,18 @@ async def create_project(
     "",
     response_model=ProjectListResponse,
 )
+@router.get(
+    "",
+    response_model=ProjectListResponse,
+)
 async def list_projects(
+    search: str | None = Query(
+        default=None,
+        description="Search by project name.",
+    ),
+    status: ProjectStatus | None = Query(
+        default=None,
+    ),
     page: int = Query(
         default=1,
         ge=1,
@@ -58,14 +68,17 @@ async def list_projects(
     session: AsyncSession = Depends(get_db_session),  # noqa: B008
 ) -> ProjectListResponse:
     """
-    List the authenticated user's projects.
+    List projects.
     """
 
     repository = ProjectRepository(session)
+
     service = ProjectService(repository)
 
     projects, total = await service.list_projects(
         owner_id=current_user.id,
+        search=search,
+        status=status,
         page=page,
         page_size=page_size,
     )
