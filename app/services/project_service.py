@@ -1,0 +1,155 @@
+"""
+Project service.
+
+Contains the business logic for AI projects.
+"""
+
+from __future__ import annotations
+
+from app.core.enums import ProjectStatus
+from app.models.ai_project import AIProject
+from app.repositories.project_repository import ProjectRepository
+
+
+class ProjectService:
+    """
+    Business logic for AI projects.
+    """
+
+    def __init__(
+        self,
+        repository: ProjectRepository,
+    ) -> None:
+        self._repository = repository
+
+    async def create_project(
+        self,
+        *,
+        owner_id: int,
+        name: str,
+        description: str | None,
+    ) -> AIProject:
+        """
+        Create a new AI project.
+        """
+
+        name = name.strip()
+
+        if not name:
+            raise ValueError("Project name cannot be empty.")
+
+        if await self._repository.exists(
+            owner_id=owner_id,
+            name=name,
+        ):
+            raise ValueError(
+                "A project with this name already exists."
+            )
+
+        try:
+            return await self._repository.create(
+                owner_id=owner_id,
+                name=name,
+                description=description,
+                status=ProjectStatus.DRAFT,
+            )
+        except Exception:
+            await self._repository.rollback()
+            raise
+
+    async def get_project(
+        self,
+        *,
+        project_id: int,
+        owner_id: int,
+    ) -> AIProject:
+        """
+        Retrieve a project owned by the user.
+        """
+
+        project = await self._repository.get_by_id(project_id)
+
+        if project is None:
+            raise ValueError("Project not found.")
+
+        if project.owner_id != owner_id:
+            raise PermissionError(
+                "You do not have access to this project."
+            )
+
+        return project
+
+    async def list_projects(
+        self,
+        *,
+        owner_id: int,
+    ) -> list[AIProject]:
+        """
+        List all projects for a user.
+        """
+
+        return await self._repository.list_by_owner(owner_id)
+
+    async def update_project(
+        self,
+        *,
+        project_id: int,
+        owner_id: int,
+        name: str | None = None,
+        description: str | None = None,
+        status: ProjectStatus | None = None,
+    ) -> AIProject:
+        """
+        Update a project.
+        """
+
+        project = await self.get_project(
+            project_id=project_id,
+            owner_id=owner_id,
+        )
+
+        if name is not None:
+            cleaned_name = name.strip()
+
+            if not cleaned_name:
+                raise ValueError(
+                    "Project name cannot be empty."
+                )
+
+            if (
+                cleaned_name != project.name
+                and await self._repository.exists(
+                    owner_id=owner_id,
+                    name=cleaned_name,
+                )
+            ):
+                raise ValueError(
+                    "A project with this name already exists."
+                )
+
+            project.name = cleaned_name
+
+        if description is not None:
+            project.description = description
+
+        if status is not None:
+            project.status = status
+
+        return await self._repository.update(project)
+
+    async def delete_project(
+        self,
+        *,
+        project_id: int,
+        owner_id: int,
+    ) -> None:
+        """
+        Delete a project.
+        """
+
+        project = await self.get_project(
+            project_id=project_id,
+            owner_id=owner_id,
+        )
+
+        await self._repository.delete(project)
