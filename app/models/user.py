@@ -10,7 +10,7 @@ auditing, and ownership of future AI resources.
 from __future__ import annotations
 
 from sqlalchemy import Boolean, Enum, String, UniqueConstraint, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.security.roles import UserRole
 from app.db import BaseModel
@@ -28,6 +28,12 @@ class User(BaseModel):
             "email",
             name="uq_users_email",
         ),
+    )
+
+    projects = relationship(
+        "AIProject",
+        back_populates="owner",
+        cascade="all, delete-orphan",
     )
 
     email: Mapped[str] = mapped_column(

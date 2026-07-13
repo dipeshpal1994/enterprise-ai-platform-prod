@@ -56,7 +56,7 @@ class LoginRequest(BaseModel):
 
 class RefreshTokenRequest(BaseModel):
     """
-   Refresh access token request.
+    Refresh access token request.
     """
 
     refresh_token: str = Field(

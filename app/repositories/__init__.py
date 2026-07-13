@@ -1,14 +1,13 @@
 """
-Repository layer.
+Repository package.
 
-Repositories encapsulate all database access for the application.
-
-Business services should use repositories instead of issuing SQLAlchemy
-queries directly.
+Exports repository classes.
 """
 
+from app.repositories.project_repository import ProjectRepository
 from app.repositories.user_repository import UserRepository
 
 __all__ = [
+    "ProjectRepository",
     "UserRepository",
 ]
