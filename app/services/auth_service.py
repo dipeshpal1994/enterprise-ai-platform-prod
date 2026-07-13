@@ -10,7 +10,6 @@ from __future__ import annotations
 from app.core.exceptions import (
     InvalidCredentialsError,
     InvalidRefreshTokenError,
-    UserAlreadyExistsError,
     UserInactiveError,
     UserNotFoundError,
 )
@@ -22,6 +21,7 @@ from app.core.security.refresh_token import refresh_token_manager
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 from app.services.base import BaseService
+from app.services.validators import UserValidator
 
 logger = get_logger(__name__)
 
@@ -53,10 +53,9 @@ class AuthService(BaseService[UserRepository]):
 
         password_validator.validate(password)
 
-        if await self._repository.exists_by_email(email):
-            raise UserAlreadyExistsError(
-                "Email already registered.",
-            )
+        existing_user = await self._repository.get_by_email(email)
+
+        UserValidator.ensure_unique(existing_user)
 
         hashed_password = password_hasher.hash(password)
 

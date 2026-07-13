@@ -7,6 +7,11 @@ Contains the business logic for AI projects.
 from __future__ import annotations
 
 from app.core.enums import ProjectStatus
+from app.core.exceptions import (
+    DuplicateProjectException,
+    ProjectAccessDeniedException,
+    ProjectNotFoundException,
+)
 from app.models.ai_project import AIProject
 from app.repositories.project_repository import ProjectRepository
 from app.services.base import BaseService
@@ -43,7 +48,7 @@ class ProjectService(BaseService[ProjectRepository]):
             owner_id=owner_id,
             name=name,
         ):
-            raise ValueError("A project with this name already exists.")
+            raise DuplicateProjectException(name)
 
         try:
             return await self._repository.create(
@@ -69,10 +74,10 @@ class ProjectService(BaseService[ProjectRepository]):
         project = await self._repository.get_by_id(project_id)
 
         if project is None:
-            raise ValueError("Project not found.")
+            raise ProjectNotFoundException()
 
         if project.owner_id != owner_id:
-            raise PermissionError("You do not have access to this project.")
+            raise ProjectAccessDeniedException()
 
         return project
 
@@ -125,7 +130,7 @@ class ProjectService(BaseService[ProjectRepository]):
                 owner_id=owner_id,
                 name=cleaned_name,
             ):
-                raise ValueError("A project with this name already exists.")
+                raise DuplicateProjectException(cleaned_name)
 
             project.name = cleaned_name
 
