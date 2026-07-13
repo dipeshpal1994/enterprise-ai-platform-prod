@@ -14,11 +14,12 @@ from app.core.security.hashing import password_hasher
 from app.core.security.password_validator import password_validator
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
+from app.services.base import BaseService
 
 logger = get_logger(__name__)
 
 
-class UserService:
+class UserService(BaseService[UserRepository]):
     """
     User management service.
     """
@@ -27,7 +28,7 @@ class UserService:
         self,
         repository: UserRepository,
     ) -> None:
-        self._repository = repository
+        super().__init__(repository)
 
     async def get_user(
         self,

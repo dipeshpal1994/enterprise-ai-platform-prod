@@ -1,0 +1,32 @@
+"""
+Project service interface.
+"""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+
+from app.core.enums import ProjectStatus
+from app.models.ai_project import AIProject
+
+
+class ProjectServiceInterface(ABC):
+    @abstractmethod
+    async def create_project(
+        self,
+        *,
+        owner_id: int,
+        name: str,
+        description: str | None,
+    ) -> AIProject: ...
+
+    @abstractmethod
+    async def list_projects(
+        self,
+        *,
+        owner_id: int,
+        search: str | None,
+        status: ProjectStatus | None,
+        page: int,
+        page_size: int,
+    ) -> tuple[list[AIProject], int]: ...

@@ -21,11 +21,12 @@ from app.core.security.password_validator import password_validator
 from app.core.security.refresh_token import refresh_token_manager
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
+from app.services.base import BaseService
 
 logger = get_logger(__name__)
 
 
-class AuthService:
+class AuthService(BaseService[UserRepository]):
     """
     Authentication business logic.
     """
@@ -34,7 +35,7 @@ class AuthService:
         self,
         repository: UserRepository,
     ) -> None:
-        self._repository = repository
+        super().__init__(repository)
 
     async def register(
         self,

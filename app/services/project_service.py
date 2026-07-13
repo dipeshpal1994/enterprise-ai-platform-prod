@@ -9,9 +9,10 @@ from __future__ import annotations
 from app.core.enums import ProjectStatus
 from app.models.ai_project import AIProject
 from app.repositories.project_repository import ProjectRepository
+from app.services.base import BaseService
 
 
-class ProjectService:
+class ProjectService(BaseService[ProjectRepository]):
     """
     Business logic for AI projects.
     """
@@ -20,7 +21,7 @@ class ProjectService:
         self,
         repository: ProjectRepository,
     ) -> None:
-        self._repository = repository
+        super().__init__(repository)
 
     async def create_project(
         self,
