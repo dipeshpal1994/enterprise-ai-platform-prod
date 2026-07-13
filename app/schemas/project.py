@@ -9,6 +9,15 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.enums import ProjectStatus
+from app.schemas.pagination import PaginatedResponse
+
+
+class ProjectListResponse(PaginatedResponse):
+    """
+    Paginated list of projects.
+    """
+
+    items: list[ProjectResponse]
 
 
 class ProjectCreate(BaseModel):

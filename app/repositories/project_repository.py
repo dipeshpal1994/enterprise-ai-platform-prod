@@ -8,7 +8,7 @@ Business logic belongs in the service layer.
 
 from __future__ import annotations
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import ProjectStatus
@@ -41,20 +41,32 @@ class ProjectRepository:
 
     async def list_by_owner(
         self,
+        *,
         owner_id: int,
-    ) -> list[AIProject]:
+        page: int,
+        page_size: int,
+    ) -> tuple[list[AIProject], int]:
         """
-        Retrieve all projects belonging to a user.
+        Retrieve projects belonging to an owner.
         """
+
+        total_stmt = (
+            select(func.count()).select_from(AIProject).where(AIProject.owner_id == owner_id)
+        )
+
+        total = await self.session.scalar(total_stmt)
+
         stmt = (
             select(AIProject)
             .where(AIProject.owner_id == owner_id)
             .order_by(AIProject.created_at.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
         )
 
         result = await self.session.execute(stmt)
 
-        return list(result.scalars().all())
+        return list(result.scalars().all()), total or 0
 
     async def create(
         self,

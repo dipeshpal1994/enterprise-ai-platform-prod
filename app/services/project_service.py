@@ -42,9 +42,7 @@ class ProjectService:
             owner_id=owner_id,
             name=name,
         ):
-            raise ValueError(
-                "A project with this name already exists."
-            )
+            raise ValueError("A project with this name already exists.")
 
         try:
             return await self._repository.create(
@@ -73,9 +71,7 @@ class ProjectService:
             raise ValueError("Project not found.")
 
         if project.owner_id != owner_id:
-            raise PermissionError(
-                "You do not have access to this project."
-            )
+            raise PermissionError("You do not have access to this project.")
 
         return project
 
@@ -83,12 +79,18 @@ class ProjectService:
         self,
         *,
         owner_id: int,
-    ) -> list[AIProject]:
+        page: int,
+        page_size: int,
+    ) -> tuple[list[AIProject], int]:
         """
-        List all projects for a user.
+        List projects for a user.
         """
 
-        return await self._repository.list_by_owner(owner_id)
+        return await self._repository.list_by_owner(
+            owner_id=owner_id,
+            page=page,
+            page_size=page_size,
+        )
 
     async def update_project(
         self,
@@ -112,20 +114,13 @@ class ProjectService:
             cleaned_name = name.strip()
 
             if not cleaned_name:
-                raise ValueError(
-                    "Project name cannot be empty."
-                )
+                raise ValueError("Project name cannot be empty.")
 
-            if (
-                cleaned_name != project.name
-                and await self._repository.exists(
-                    owner_id=owner_id,
-                    name=cleaned_name,
-                )
+            if cleaned_name != project.name and await self._repository.exists(
+                owner_id=owner_id,
+                name=cleaned_name,
             ):
-                raise ValueError(
-                    "A project with this name already exists."
-                )
+                raise ValueError("A project with this name already exists.")
 
             project.name = cleaned_name
 
