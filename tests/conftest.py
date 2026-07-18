@@ -25,6 +25,7 @@ from app.db.session import get_db_session
 from app.main import app
 from app.repositories import (
     AgentRepository,
+    DocumentRepository,
     ProjectRepository,
     UserRepository,
 )
@@ -229,4 +230,24 @@ async def test_agent(
         agent_type=AgentType.ASSISTANT,
         system_prompt="You are a test assistant.",
         configuration={},
+    )
+
+
+@pytest_asyncio.fixture
+async def test_document(
+    db_session: AsyncSession,
+    test_project,
+):
+    """
+    Create a test document.
+    """
+
+    repository = DocumentRepository(db_session)
+
+    return await repository.create(
+        project_id=test_project.id,
+        title="Test Document",
+        source="fixture",
+        content="Enterprise AI platform knowledge base content.",
+        status="INDEXED",
     )

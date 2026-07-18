@@ -66,6 +66,12 @@ class AIProject(BaseModel):
         cascade="all, delete-orphan",
     )
 
+    documents = relationship(
+        "Document",
+        back_populates="project",
+        cascade="all, delete-orphan",
+    )
+
     def __repr__(self) -> str:
         """
         Return readable representation.

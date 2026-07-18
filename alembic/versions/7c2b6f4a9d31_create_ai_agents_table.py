@@ -8,6 +8,7 @@ Create Date: 2026-07-18 00:00:00.000000+00:00
 from __future__ import annotations
 
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 from alembic import op
 
@@ -18,21 +19,23 @@ branch_labels = None
 depends_on = None
 
 
-agent_type = sa.Enum(
+agent_type = postgresql.ENUM(
     "ASSISTANT",
     "RAG",
     "SQL",
     "TOOL",
     "SUPERVISOR",
     name="agent_type",
+    create_type=False,
 )
 
-agent_status = sa.Enum(
+agent_status = postgresql.ENUM(
     "DRAFT",
     "ACTIVE",
     "DISABLED",
     "ARCHIVED",
     name="agent_status",
+    create_type=False,
 )
 
 

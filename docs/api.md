@@ -164,3 +164,43 @@ POST /agents/{agent_id}/execute
 ```
 
 Only agents with `ACTIVE` status can be executed.
+
+---
+
+# Ingest Document
+
+```
+POST /documents
+```
+
+---
+
+# List Documents
+
+```
+GET /documents?project_id=1
+```
+
+---
+
+# Search Documents
+
+```
+POST /documents/search
+```
+
+---
+
+# List Background Jobs
+
+```
+GET /jobs?project_id=1
+```
+
+---
+
+# Get Background Job
+
+```
+GET /jobs/{job_id}
+```

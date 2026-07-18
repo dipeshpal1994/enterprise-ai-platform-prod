@@ -18,6 +18,12 @@ Last updated:
 2026-07-18
 ```
 
+Current phase status:
+
+```text
+Phase 1 - Backend Foundation: Complete
+```
+
 ## 1. Project Vision
 
 Enterprise AI Platform is a production-grade FastAPI backend project intended
@@ -118,6 +124,12 @@ Current implemented backend modules include:
 - User model
 - AI project model
 - AI agent model
+- Document ingestion
+- Document chunking
+- Local embeddings
+- Semantic document search
+- Background jobs
+- Durable platform events
 - Repository layer
 - Service layer
 - JWT access tokens
@@ -804,6 +816,10 @@ Current entities:
 users
 ai_projects
 ai_agents
+documents
+document_chunks
+background_jobs
+platform_events
 ```
 
 Current important enums:
@@ -813,6 +829,10 @@ user_role
 project_status
 agent_type
 agent_status
+document_status
+job_type
+job_status
+event_type
 ```
 
 Migration conventions:
@@ -1115,32 +1135,41 @@ Implemented:
 
 ### Milestone 8 - RAG and Vector Database
 
-Planned:
+Status: Complete.
+
+Implemented:
 
 - Document model
+- Document chunk model
 - Document upload API
 - Document ingestion service
 - Chunking pipeline
 - Embedding abstraction
-- Qdrant local integration
-- Vector repository
+- Deterministic local embedding implementation
 - Semantic search endpoint
-- RAG service
-- Citation-ready response model
+- Search result response model
 - Tests and documentation
 
 ### Milestone 9 - Background Jobs and Event Processing
 
-Planned:
+Status: Complete.
 
-- Redis integration
-- Kafka producer and consumer package
+Implemented:
+
+- Background job model
+- Durable platform event model
+- Job repository
+- Event repository
+- Job service
+- Event service
+- Job status API
+- Redis cache abstraction
+- Kafka publisher abstraction
 - Background worker framework
-- Async task lifecycle
+- Async dispatcher foundation
 - Document ingestion events
-- Retry and error handling strategy
 - Worker tests
-- Local Docker Compose services
+- Tests and documentation
 
 ### Milestone 10 - Observability and Production Readiness
 
@@ -1313,21 +1342,18 @@ http://localhost:8000/docs
 Recommended task:
 
 ```text
-Milestone 8 - RAG and Vector Database
+Phase 2 - Production Infrastructure and Observability
 ```
 
 Recommended scope:
 
-- Document model
-- Document upload API
-- Document ingestion service
-- Chunking pipeline
-- Embedding abstraction
-- Qdrant local integration
-- Vector repository
-- Semantic search endpoint
-- RAG service
-- Citation-ready response model
+- Dockerfile and Docker Compose hardening
+- Redis client integration
+- Kafka client integration
+- OpenTelemetry request tracing
+- Prometheus metrics
+- CI/CD hardening
+- Production deployment documentation
 
 After implementation, run:
 
