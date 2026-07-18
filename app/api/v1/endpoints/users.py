@@ -23,6 +23,9 @@ router = APIRouter(
 async def protected(
     current_user: User = Depends(require_admin),  # noqa: B008
 ) -> dict[str, Any]:
+    """
+    Verify that the current authenticated user has administrator access.
+    """
     return {
         "message": "Welcome admin.",
         "email": current_user.email,

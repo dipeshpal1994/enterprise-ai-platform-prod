@@ -59,6 +59,9 @@ class KafkaEventPublisher:
         self,
         bootstrap_servers: str,
     ) -> None:
+        """
+        Initialize the lazy Kafka producer.
+        """
         aiokafka = importlib.import_module("aiokafka")
         self._producer: Any = aiokafka.AIOKafkaProducer(
             bootstrap_servers=bootstrap_servers,
@@ -68,6 +71,9 @@ class KafkaEventPublisher:
         self._started = False
 
     async def _start(self) -> None:
+        """
+        Start the producer once before the first publish.
+        """
         if not self._started:
             await self._producer.start()
             self._started = True

@@ -55,6 +55,9 @@ def create_application() -> FastAPI:
     )
 
     def openapi() -> dict[str, object]:
+        """
+        Return the customized OpenAPI schema.
+        """
         return custom_openapi(app)
 
     app.openapi = openapi  # type: ignore[method-assign]

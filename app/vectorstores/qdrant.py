@@ -55,6 +55,9 @@ class InMemoryVectorStore:
     """
 
     def __init__(self) -> None:
+        """
+        Initialize an empty process-local vector index.
+        """
         self._vectors: dict[str, tuple[list[float], dict[str, object]]] = {}
 
     async def upsert(
@@ -104,6 +107,9 @@ class QdrantVectorStore:
         collection: str,
         dimensions: int,
     ) -> None:
+        """
+        Initialize the Qdrant async client and collection metadata.
+        """
         qdrant_client = importlib.import_module("qdrant_client")
         qdrant_models = importlib.import_module("qdrant_client.models")
         self._client: Any = qdrant_client.AsyncQdrantClient(url=url)

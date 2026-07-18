@@ -32,6 +32,9 @@ class MetricsRegistry:
     """
 
     def __init__(self) -> None:
+        """
+        Initialize process-local HTTP counters.
+        """
         self.requests = MetricCounter("http_requests_total", "Total HTTP requests.")
         self.errors = MetricCounter("http_errors_total", "Total HTTP error responses.")
 

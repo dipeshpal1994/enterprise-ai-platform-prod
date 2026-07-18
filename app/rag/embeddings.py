@@ -17,6 +17,9 @@ class LocalEmbeddingService:
         self,
         dimensions: int = 64,
     ) -> None:
+        """
+        Configure the fixed embedding vector dimension.
+        """
         self._dimensions = dimensions
 
     def embed(

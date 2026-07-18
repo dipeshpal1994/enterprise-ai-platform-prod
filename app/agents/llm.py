@@ -51,6 +51,9 @@ class OpenAIChatClient:
         api_key: str,
         model: str,
     ) -> None:
+        """
+        Initialize the OpenAI client using runtime configuration.
+        """
         openai = importlib.import_module("openai")
         self._client: Any = openai.AsyncOpenAI(api_key=api_key)
         self._model = model

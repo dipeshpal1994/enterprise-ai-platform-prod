@@ -14,6 +14,9 @@ class PromptTemplate:
         self,
         template: str,
     ) -> None:
+        """
+        Store the prompt template string.
+        """
         self._template = template
 
     def format(

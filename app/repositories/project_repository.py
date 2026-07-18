@@ -24,6 +24,9 @@ class ProjectRepository:
         self,
         session: AsyncSession,
     ) -> None:
+        """
+        Initialize the repository with an active async session.
+        """
         self.session = session
 
     async def get_by_id(

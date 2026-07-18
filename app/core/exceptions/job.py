@@ -14,6 +14,9 @@ class JobNotFoundException(AppException):
     message = "Background job not found."
 
     def __init__(self) -> None:
+        """
+        Initialize the not-found exception.
+        """
         super().__init__(self.message)
 
 
@@ -26,4 +29,7 @@ class JobAccessDeniedException(AppException):
     message = "You do not have access to this background job."
 
     def __init__(self) -> None:
+        """
+        Initialize the access-denied exception.
+        """
         super().__init__(self.message)

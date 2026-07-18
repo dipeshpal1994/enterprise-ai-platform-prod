@@ -16,6 +16,9 @@ class AppException(Exception):
     detail = "Application error."
 
     def __init__(self, detail: str | None = None) -> None:
+        """
+        Initialize with the default detail or an override.
+        """
         self.detail = detail or self.detail
         super().__init__(self.detail)
 

@@ -55,6 +55,9 @@ class InMemoryCache:
     """
 
     def __init__(self) -> None:
+        """
+        Initialize an empty process-local cache.
+        """
         self._items: dict[str, object] = {}
 
     async def get(
@@ -109,6 +112,9 @@ class RedisCache:
         self,
         url: str,
     ) -> None:
+        """
+        Initialize the Redis client from a connection URL.
+        """
         redis_module = importlib.import_module("redis.asyncio")
         self._client: Any = redis_module.from_url(url, decode_responses=True)
 

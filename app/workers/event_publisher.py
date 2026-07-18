@@ -19,6 +19,9 @@ class DurableEventPublisherWorker:
         event_service: EventService,
         publisher: EventPublisher | None = None,
     ) -> None:
+        """
+        Initialize the worker with durable storage and broker publishing.
+        """
         self._events = event_service
         self._publisher = publisher or create_event_publisher()
 
@@ -45,6 +48,9 @@ class DurableEventPublisherWorker:
         self,
         event: PlatformEvent,
     ) -> None:
+        """
+        Publish a single durable event through the configured publisher.
+        """
         await self._publisher.publish(
             topic=event.topic,
             key=event.aggregate_id,

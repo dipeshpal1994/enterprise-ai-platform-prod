@@ -14,6 +14,9 @@ class AppException(Exception):
     message = "Application error."
 
     def __init__(self, message: str | None = None) -> None:
+        """
+        Initialize with the default class message or an override.
+        """
         if message is not None:
             self.message = message
 

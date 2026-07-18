@@ -36,6 +36,9 @@ class DocumentSearchResult:
         chunk: DocumentChunk,
         score: float,
     ) -> None:
+        """
+        Store the matching chunk and similarity score.
+        """
         self.chunk = chunk
         self.score = score
 
@@ -55,6 +58,9 @@ class DocumentService(BaseService[DocumentRepository]):
         embeddings: LocalEmbeddingService | None = None,
         vector_store: VectorStore | None = None,
     ) -> None:
+        """
+        Initialize document workflows and local RAG dependencies.
+        """
         super().__init__(repository)
         self._project_repository = project_repository
         self._jobs = JobService(job_repository, project_repository, event_repository)
@@ -263,6 +269,9 @@ class DocumentService(BaseService[DocumentRepository]):
         project_id: int,
         owner_id: int,
     ) -> None:
+        """
+        Ensure the user owns the project before document access.
+        """
         project = await self._project_repository.get_by_id(project_id)
 
         if project is None or project.owner_id != owner_id:

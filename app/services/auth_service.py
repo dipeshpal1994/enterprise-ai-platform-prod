@@ -35,6 +35,9 @@ class AuthService(BaseService[UserRepository]):
         self,
         repository: UserRepository,
     ) -> None:
+        """
+        Initialize authentication workflows with the user repository.
+        """
         super().__init__(repository)
 
     async def register(

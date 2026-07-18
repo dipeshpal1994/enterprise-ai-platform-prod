@@ -29,6 +29,9 @@ class ProjectService(BaseService[ProjectRepository]):
         self,
         repository: ProjectRepository,
     ) -> None:
+        """
+        Initialize project workflows with the project repository.
+        """
         super().__init__(repository)
 
     async def create_project(

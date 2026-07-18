@@ -21,6 +21,9 @@ class EventService(BaseService[EventRepository]):
         repository: EventRepository,
         publisher: EventPublisher | None = None,
     ) -> None:
+        """
+        Initialize durable event storage and optional broker publishing.
+        """
         super().__init__(repository)
         self._publisher = publisher or create_event_publisher()
 

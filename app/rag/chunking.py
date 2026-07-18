@@ -15,6 +15,9 @@ class TextChunker:
         chunk_size: int = 800,
         overlap: int = 120,
     ) -> None:
+        """
+        Configure deterministic chunk size and overlap.
+        """
         self._chunk_size = chunk_size
         self._overlap = overlap
 

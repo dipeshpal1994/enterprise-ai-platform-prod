@@ -14,6 +14,9 @@ class DocumentNotFoundException(AppException):
     message = "Document not found."
 
     def __init__(self) -> None:
+        """
+        Initialize the not-found exception.
+        """
         super().__init__(self.message)
 
 
@@ -26,6 +29,9 @@ class DocumentAccessDeniedException(AppException):
     message = "You do not have access to this document."
 
     def __init__(self) -> None:
+        """
+        Initialize the access-denied exception.
+        """
         super().__init__(self.message)
 
 
@@ -38,4 +44,7 @@ class EmptyDocumentException(AppException):
     message = "Document content cannot be empty."
 
     def __init__(self) -> None:
+        """
+        Initialize the empty-document exception.
+        """
         super().__init__(self.message)

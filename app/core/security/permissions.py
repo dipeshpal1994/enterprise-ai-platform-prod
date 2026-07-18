@@ -23,6 +23,9 @@ def require_role(
     async def dependency(
         current_user: User = Depends(get_current_active_user),  # noqa: B008
     ) -> User:
+        """
+        Validate the current user's role at request time.
+        """
         if current_user.role not in roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,

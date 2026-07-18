@@ -28,6 +28,9 @@ class JobService(BaseService[JobRepository]):
         project_repository: ProjectRepository,
         event_repository: EventRepository,
     ) -> None:
+        """
+        Initialize job workflows with project access and event dependencies.
+        """
         super().__init__(repository)
         self._project_repository = project_repository
         self._events = EventService(event_repository)
@@ -148,6 +151,9 @@ class JobService(BaseService[JobRepository]):
         self,
         job_id: int,
     ) -> BackgroundJob:
+        """
+        Return a job or raise the domain not-found exception.
+        """
         job = await self._repository.get_by_id(job_id)
 
         if job is None:

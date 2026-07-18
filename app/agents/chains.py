@@ -18,6 +18,9 @@ class RetrievalPromptChain:
         prompt: PromptTemplate,
         llm: LLMClient | None = None,
     ) -> None:
+        """
+        Initialize the chain with a prompt and optional LLM client.
+        """
         self._prompt = prompt
         self._llm = llm
 

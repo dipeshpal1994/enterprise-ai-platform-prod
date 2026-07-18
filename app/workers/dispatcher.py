@@ -17,6 +17,9 @@ class BackgroundTaskDispatcher:
     """
 
     def __init__(self) -> None:
+        """
+        Initialize an empty handler registry.
+        """
         self._handlers: dict[str, TaskHandler] = {}
 
     def register(

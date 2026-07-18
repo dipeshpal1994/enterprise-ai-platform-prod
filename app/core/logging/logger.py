@@ -14,6 +14,9 @@ def get_logger(
     name: str | None = None,
     **context: Any,
 ) -> structlog.stdlib.BoundLogger:
+    """
+    Return a structlog logger bound with optional context fields.
+    """
     logger = structlog.get_logger(name)
 
     if context:

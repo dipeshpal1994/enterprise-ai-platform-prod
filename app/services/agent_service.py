@@ -36,6 +36,9 @@ class AgentService(BaseService[AgentRepository]):
         project_repository: ProjectRepository,
         supervisor: AgentSupervisor | None = None,
     ) -> None:
+        """
+        Initialize agent workflows with persistence and execution dependencies.
+        """
         super().__init__(repository)
         self._project_repository = project_repository
         self._supervisor = supervisor or AgentSupervisor()

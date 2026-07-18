@@ -14,6 +14,9 @@ class AgentNotFoundException(AppException):
     message = "Agent not found."
 
     def __init__(self) -> None:
+        """
+        Initialize the not-found exception.
+        """
         super().__init__(self.message)
 
 
@@ -28,6 +31,9 @@ class DuplicateAgentException(AppException):
         self,
         name: str,
     ) -> None:
+        """
+        Initialize with the conflicting agent name.
+        """
         super().__init__(
             f"Agent '{name}' already exists.",
         )
@@ -42,6 +48,9 @@ class AgentAccessDeniedException(AppException):
     message = "You do not have access to this agent."
 
     def __init__(self) -> None:
+        """
+        Initialize the access-denied exception.
+        """
         super().__init__(self.message)
 
 
@@ -56,6 +65,9 @@ class AgentNotExecutableException(AppException):
         self,
         status: str,
     ) -> None:
+        """
+        Initialize with the current non-executable agent status.
+        """
         super().__init__(
             f"Agent cannot be executed while status is '{status}'.",
         )

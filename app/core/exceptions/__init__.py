@@ -1,3 +1,7 @@
+"""
+Application exception exports.
+"""
+
 from app.core.exceptions.agent import (
     AgentAccessDeniedException,
     AgentNotExecutableException,

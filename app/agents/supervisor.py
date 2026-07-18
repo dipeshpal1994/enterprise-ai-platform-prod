@@ -17,6 +17,9 @@ class AgentSupervisor:
         self,
         runner: AgentWorkflowRunner | None = None,
     ) -> None:
+        """
+        Initialize the supervisor with the configured workflow runner.
+        """
         self._runner = runner or AgentWorkflowRunner()
 
     async def execute(

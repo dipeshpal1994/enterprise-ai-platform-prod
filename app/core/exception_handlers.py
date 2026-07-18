@@ -31,6 +31,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request,
         exc: AppException,
     ) -> JSONResponse:
+        """
+        Convert domain exceptions into consistent JSON responses.
+        """
         logger.warning(
             "Application exception",
             path=str(request.url.path),
@@ -49,6 +52,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request,
         exc: StarletteHTTPException,
     ) -> JSONResponse:
+        """
+        Normalize FastAPI and Starlette HTTP exceptions.
+        """
         logger.warning(
             "HTTP exception",
             path=str(request.url.path),
@@ -67,6 +73,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request,
         exc: RequestValidationError,
     ) -> JSONResponse:
+        """
+        Return request validation errors in the standard API envelope.
+        """
         logger.warning(
             "Validation error",
             path=str(request.url.path),
@@ -84,6 +93,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         request: Request,
         exc: Exception,
     ) -> JSONResponse:
+        """
+        Hide unexpected exception details from API clients.
+        """
         logger.exception(
             "Unhandled exception",
             path=str(request.url.path),

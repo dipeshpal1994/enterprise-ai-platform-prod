@@ -28,6 +28,9 @@ class MCPToolRegistry:
     """
 
     def __init__(self) -> None:
+        """
+        Initialize an empty in-process tool catalog.
+        """
         self._tools: dict[str, RegisteredMCPTool] = {}
 
     def register(

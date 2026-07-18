@@ -20,6 +20,9 @@ class BaseService[RepositoryT]:
     """
 
     def __init__(self, repository: RepositoryT) -> None:
+        """
+        Store the repository used by the concrete service.
+        """
         self._repository = repository
 
     @property

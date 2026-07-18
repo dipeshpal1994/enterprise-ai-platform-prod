@@ -28,6 +28,9 @@ class UserService(BaseService[UserRepository]):
         self,
         repository: UserRepository,
     ) -> None:
+        """
+        Initialize user workflows with the user repository.
+        """
         super().__init__(repository)
 
     async def get_user(
