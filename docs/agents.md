@@ -1,111 +1,99 @@
 # AI Agents
 
-## Overview
+AI agents are project-scoped runtime configurations that execute through the
+agent supervisor and workflow boundary.
 
-The AI Agent module manages project-scoped agents that will later connect to
-LangChain, LangGraph, MCP tools, and RAG pipelines.
+## Phase Coverage
 
-Current implementation provides the domain foundation, CRUD APIs, and a
-lightweight execution path that reserves the future orchestration boundary.
+- Phase 5 introduced the agent domain, CRUD API, supervisor, workflow runner,
+  graph runner, and execution endpoint.
+- Phase 4 added prompt/chain/LLM adapter boundaries used by agent workflows.
+- Phase 6 allows future agent tool use through the MCP registry.
 
 ## Capabilities
 
-- Create agents inside owned AI projects
-- List agents by project
-- Retrieve agent details
-- Update agent metadata and lifecycle status
-- Delete agents
-- Execute active agents through the supervisor abstraction
-- Enforce project ownership
-- Prevent duplicate agent names inside a project
+- Create project-scoped agents.
+- List agents by project.
+- Retrieve agent details.
+- Update metadata, type, status, prompt, and configuration.
+- Delete agents.
+- Execute active agents.
+- Enforce project ownership.
+- Reject duplicate agent names within a project.
 
-## API
+## Data Model
 
-Base path:
+Model:
 
 ```text
-/api/v1/agents
+app/models/ai_agent.py
 ```
 
-Endpoints:
+Agent types:
+
+- `ASSISTANT`
+- `RAG`
+- `SQL`
+- `TOOL`
+- `SUPERVISOR`
+
+Agent statuses:
+
+- `DRAFT`
+- `ACTIVE`
+- `DISABLED`
+- `ARCHIVED`
+
+Only active agents can execute.
+
+## Execution Flow
 
 ```text
-POST   /agents
-GET    /agents?project_id={project_id}
-GET    /agents/{agent_id}
-PUT    /agents/{agent_id}
-DELETE /agents/{agent_id}
-POST   /agents/{agent_id}/execute
-```
-
-All endpoints require bearer token authentication.
-
-## Lifecycle
-
-Agent status values:
-
-| Status | Description |
-|--------|-------------|
-| DRAFT | Agent is being configured |
-| ACTIVE | Agent can be executed |
-| DISABLED | Agent is temporarily unavailable |
-| ARCHIVED | Agent is retained but not active |
-
-Only `ACTIVE` agents can be executed.
-
-## Agent Types
-
-| Type | Purpose |
-|------|---------|
-| ASSISTANT | General assistant workflow |
-| RAG | Retrieval-augmented workflow |
-| SQL | Database question-answering workflow |
-| TOOL | Enterprise tool-calling workflow |
-| SUPERVISOR | Multi-agent orchestration workflow |
-
-## Architecture
-
-```text
-FastAPI endpoint
+POST /api/v1/agents/{agent_id}/execute
   |
-  v
 AgentService
   |
-  +--> AgentRepository
+Project ownership validation
   |
-  +--> ProjectRepository
-  |
-  v
 AgentSupervisor
   |
-  v
 AgentWorkflowRunner
+  |
+AgentWorkflowResult
 ```
 
-The current `AgentWorkflowRunner` is intentionally lightweight. It gives the
-platform a stable execution boundary before LangGraph and LangChain are added.
-
-## Ownership
-
-Agents belong to projects. Projects belong to users.
-
-Authorization flow:
+## Implementation Files
 
 ```text
-JWT
-  |
-  v
-Current User
-  |
-  v
-AgentService
-  |
-  v
-Project ownership check
-  |
-  v
-Agent operation
+app/api/v1/endpoints/agents.py
+app/services/agent_service.py
+app/repositories/agent_repository.py
+app/agents/supervisor.py
+app/agents/workflows.py
+app/agents/graph.py
+app/agents/chains.py
+app/agents/llm.py
+app/schemas/agent.py
 ```
 
-Users cannot access agents attached to projects they do not own.
+## Tests
 
+```text
+tests/api/test_agents.py
+tests/services/test_agent_service.py
+tests/repositories/test_agent_repository.py
+tests/unit/test_platform_integrations.py
+```
+
+## Phase 1-10 Context
+
+- Phase 1: backend foundation, authentication, database, repositories, services, REST APIs, tests, and docs.
+- Phase 2: Redis/Kafka abstractions, durable events, and worker foundations.
+- Phase 3: document ingestion, RAG chunking, embeddings, semantic search, and vector-store boundary.
+- Phase 4: LangChain-compatible prompt, chain, and LLM provider boundaries.
+- Phase 5: LangGraph-compatible graph, supervisor, checkpoint, and agent execution boundaries.
+- Phase 6: MCP-style tool registry, metadata, and invocation API.
+- Phase 7: AWS deployment foundation.
+- Phase 8: Terraform module and environment foundation.
+- Phase 9: Kubernetes manifests and overlays.
+- Phase 10: structured logging, request IDs, metrics, and optional OpenTelemetry.

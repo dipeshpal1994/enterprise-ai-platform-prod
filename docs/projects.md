@@ -1,75 +1,94 @@
 # AI Projects
 
-## Overview
+AI projects are the primary business container in the platform.
 
-The AI Project module manages user-owned AI projects within the Enterprise AI Platform.
+## Phase Coverage
 
-Each authenticated user can create and manage multiple projects.
+- Phase 1 introduced project CRUD, ownership, repository/service boundaries,
+  pagination, filtering, and RBAC.
+- Later phases attach agents, documents, jobs, events, and RAG workflows to
+  projects.
 
-Administrators can view and manage all projects.
+## Responsibilities
 
----
+Projects provide:
 
-## Features
+- user ownership boundary
+- authorization boundary
+- parent resource for agents
+- parent resource for documents
+- parent resource for background jobs
+- future parent resource for evaluations and deployments
 
-- Create project
-- Retrieve project
-- Update project
-- Delete project
-- Pagination
-- Search
-- Status filtering
-- Role-based authorization
+## Data Model
 
----
+Model:
 
-## Project Lifecycle
+```text
+app/models/ai_project.py
+```
 
+Fields:
 
+- `id`
+- `owner_id`
+- `name`
+- `description`
+- `status`
+- `created_at`
+- `updated_at`
 
-Projects are owned by a single user.
+Status values:
 
----
+| Status | Meaning |
+| --- | --- |
+| `DRAFT` | Project is newly created |
+| `ACTIVE` | Project is in use |
+| `ARCHIVED` | Project is retained but inactive |
 
-## Ownership
+## API
 
-Every project contains:
+```text
+POST   /api/v1/projects
+GET    /api/v1/projects
+GET    /api/v1/projects/admin/all
+GET    /api/v1/projects/{project_id}
+PUT    /api/v1/projects/{project_id}
+DELETE /api/v1/projects/{project_id}
+```
 
-- id
-- owner_id
-- name
-- description
-- status
-- created_at
-- updated_at
+## Authorization
 
-Ownership is enforced by the service layer.
+Regular users can create, read, update, and list their own projects.
+Administrators can list and delete any project.
 
-Users cannot access projects owned by other users.
+## Implementation Files
 
-Administrators have unrestricted access.
+```text
+app/api/v1/endpoints/projects.py
+app/services/project_service.py
+app/repositories/project_repository.py
+app/schemas/project.py
+app/models/ai_project.py
+```
 
----
+## Tests
 
-## Status Values
+```text
+tests/api/test_projects.py
+tests/services/test_project_service.py
+tests/repositories/test_project_repository.py
+```
 
-| Status | Description |
-|---------|-------------|
-| DRAFT | Newly created |
-| ACTIVE | In use |
-| ARCHIVED | No longer active |
+## Phase 1-10 Context
 
----
-
-## Security
-
-Regular users
-
-- Create own projects
-- Read own projects
-- Update own projects
-
-Administrators
-
-- Read all projects
-- Delete any project
+- Phase 1: backend foundation, authentication, database, repositories, services, REST APIs, tests, and docs.
+- Phase 2: Redis/Kafka abstractions, durable events, and worker foundations.
+- Phase 3: document ingestion, RAG chunking, embeddings, semantic search, and vector-store boundary.
+- Phase 4: LangChain-compatible prompt, chain, and LLM provider boundaries.
+- Phase 5: LangGraph-compatible graph, supervisor, checkpoint, and agent execution boundaries.
+- Phase 6: MCP-style tool registry, metadata, and invocation API.
+- Phase 7: AWS deployment foundation.
+- Phase 8: Terraform module and environment foundation.
+- Phase 9: Kubernetes manifests and overlays.
+- Phase 10: structured logging, request IDs, metrics, and optional OpenTelemetry.

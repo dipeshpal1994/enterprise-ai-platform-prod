@@ -1,206 +1,43 @@
-# REST API
+# REST API Summary
 
-Base URL
+This document is the short API summary. The full endpoint reference is
+`docs/api/api-reference.md`, and the workflow guide is `docs/api/api-guide.md`.
 
-```
+## Implemented API Groups
+
+- Authentication
+- Users
+- Projects
+- Agents
+- Documents and RAG
+- Background jobs
+- MCP tools
+- Metrics
+- Health
+
+## Base URL
+
+```text
 /api/v1
 ```
 
----
+## OpenAPI
 
-# Create Project
-
-```
-POST /projects
+```text
+http://localhost:8000/docs
 ```
 
-Authorization
-
-Bearer Token
-
-Request
-
-```json
-{
-  "name": "Enterprise AI",
-  "description": "AI Platform"
-}
-```
-
-Response
-
-```json
-{
-  "id": 1,
-  "name": "Enterprise AI",
-  "status": "DRAFT"
-}
-```
-
----
-
-# List Projects
-
-```
-GET /projects
-```
-
-Query Parameters
-
-| Name | Description |
-|------|-------------|
-| page | Page number |
-| page_size | Page size |
-| search | Search by name |
-| status | Filter by status |
-
-Example
-
-```
-GET /projects?page=1&page_size=20&search=AI
-```
-
----
-
-# Get Project
-
-```
-GET /projects/{id}
-```
-
----
-
-# Update Project
-
-```
-PUT /projects/{id}
-```
-
----
-
-# Delete Project
-
-```
-DELETE /projects/{id}
-```
-
-Administrator only.
-
----
-
-# List All Projects
-
-```
-GET /projects/admin/all
-```
-
-Administrator only.
-
----
-
-# Create Agent
-
-```
-POST /agents
-```
-
-Authorization
-
-Bearer Token
-
-Request
-
-```json
-{
-  "project_id": 1,
-  "name": "Research Assistant",
-  "description": "Answers enterprise questions.",
-  "agent_type": "ASSISTANT",
-  "system_prompt": "You are a helpful assistant.",
-  "configuration": {
-    "temperature": 0.2
-  }
-}
-```
-
----
-
-# List Agents
-
-```
-GET /agents?project_id=1
-```
-
----
-
-# Get Agent
-
-```
-GET /agents/{agent_id}
-```
-
----
-
-# Update Agent
-
-```
-PUT /agents/{agent_id}
-```
-
----
-
-# Delete Agent
-
-```
-DELETE /agents/{agent_id}
-```
-
----
-
-# Execute Agent
-
-```
-POST /agents/{agent_id}/execute
-```
-
-Only agents with `ACTIVE` status can be executed.
-
----
-
-# Ingest Document
-
-```
-POST /documents
-```
-
----
-
-# List Documents
-
-```
-GET /documents?project_id=1
-```
-
----
-
-# Search Documents
-
-```
-POST /documents/search
-```
-
----
-
-# List Background Jobs
-
-```
-GET /jobs?project_id=1
-```
-
----
-
-# Get Background Job
-
-```
-GET /jobs/{job_id}
-```
+## Phase Coverage
+
+The API exposes functionality from Phase 1 through Phase 10:
+
+- Phase 1: auth, users, projects, health
+- Phase 2: jobs/events exposed through jobs API
+- Phase 3: documents and semantic search
+- Phase 4: LLM chain boundary through agent execution internals
+- Phase 5: graph/supervisor boundary through agent execution
+- Phase 6: MCP tool listing and invocation
+- Phase 7: AWS deployment foundation documented outside API runtime
+- Phase 8: Terraform foundation documented outside API runtime
+- Phase 9: Kubernetes deployment foundation documented outside API runtime
+- Phase 10: metrics and request observability
