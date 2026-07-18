@@ -6,6 +6,7 @@ This router aggregates all endpoints belonging to API version 1.
 
 from fastapi import APIRouter
 
+from app.api.v1.endpoints.agents import router as agents_router
 from app.api.v1.endpoints.auth import router as auth_router
 from app.api.v1.endpoints.health import router as health_router
 from app.api.v1.endpoints.projects import router as projects_router
@@ -18,6 +19,8 @@ router.include_router(auth_router)
 router.include_router(users_router)
 
 router.include_router(projects_router)
+
+router.include_router(agents_router)
 
 router.include_router(
     health_router,

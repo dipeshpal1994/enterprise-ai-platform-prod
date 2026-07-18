@@ -1,5 +1,6 @@
 from app.core.exceptions.agent import (
     AgentAccessDeniedException,
+    AgentNotExecutableException,
     AgentNotFoundException,
     DuplicateAgentException,
 )
@@ -26,6 +27,7 @@ from app.core.exceptions.user import (
 __all__ = [
     "AppException",
     "AgentAccessDeniedException",
+    "AgentNotExecutableException",
     "AgentNotFoundException",
     "AuthenticationError",
     "DuplicateAgentException",

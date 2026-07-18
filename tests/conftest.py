@@ -180,6 +180,19 @@ def admin_access_token(
     )
 
 
+@pytest.fixture
+def other_access_token(
+    other_user,
+) -> str:
+    """
+    Generate a JWT access token for the second regular user.
+    """
+
+    return jwt_manager.create_access_token(
+        subject=str(other_user.id),
+    )
+
+
 @pytest_asyncio.fixture
 async def test_project(
     db_session: AsyncSession,

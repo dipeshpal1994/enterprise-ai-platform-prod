@@ -95,3 +95,72 @@ GET /projects/admin/all
 ```
 
 Administrator only.
+
+---
+
+# Create Agent
+
+```
+POST /agents
+```
+
+Authorization
+
+Bearer Token
+
+Request
+
+```json
+{
+  "project_id": 1,
+  "name": "Research Assistant",
+  "description": "Answers enterprise questions.",
+  "agent_type": "ASSISTANT",
+  "system_prompt": "You are a helpful assistant.",
+  "configuration": {
+    "temperature": 0.2
+  }
+}
+```
+
+---
+
+# List Agents
+
+```
+GET /agents?project_id=1
+```
+
+---
+
+# Get Agent
+
+```
+GET /agents/{agent_id}
+```
+
+---
+
+# Update Agent
+
+```
+PUT /agents/{agent_id}
+```
+
+---
+
+# Delete Agent
+
+```
+DELETE /agents/{agent_id}
+```
+
+---
+
+# Execute Agent
+
+```
+POST /agents/{agent_id}/execute
+```
+
+Only agents with `ACTIVE` status can be executed.
