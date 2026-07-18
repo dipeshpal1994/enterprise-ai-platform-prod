@@ -93,6 +93,34 @@ class ProjectRepository:
             total or 0,
         )
 
+    async def list_all(
+        self,
+        *,
+        page: int,
+        page_size: int,
+    ) -> tuple[list[AIProject], int]:
+        """
+        Retrieve all projects with pagination.
+        """
+
+        stmt = (
+            select(AIProject)
+            .order_by(AIProject.created_at.desc())
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        )
+
+        count_stmt = select(func.count()).select_from(AIProject)
+
+        total = await self.session.scalar(count_stmt)
+
+        result = await self.session.execute(stmt)
+
+        return (
+            list(result.scalars().all()),
+            total or 0,
+        )
+
     async def create(
         self,
         *,

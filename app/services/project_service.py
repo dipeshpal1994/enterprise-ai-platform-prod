@@ -113,6 +113,21 @@ class ProjectService(BaseService[ProjectRepository]):
             page_size=page_size,
         )
 
+    async def list_all_projects(
+        self,
+        *,
+        page: int,
+        page_size: int,
+    ) -> tuple[list[AIProject], int]:
+        """
+        List all projects for administrator workflows.
+        """
+
+        return await self._repository.list_all(
+            page=page,
+            page_size=page_size,
+        )
+
     async def update_project(
         self,
         *,
@@ -181,4 +196,26 @@ class ProjectService(BaseService[ProjectRepository]):
             "Project deleted.",
             project_id=project.id,
             owner_id=owner_id,
+        )
+
+    async def delete_project_as_admin(
+        self,
+        *,
+        project_id: int,
+    ) -> None:
+        """
+        Delete any project through an administrator workflow.
+        """
+
+        project = await self._repository.get_by_id(project_id)
+
+        if project is None:
+            raise ProjectNotFoundException()
+
+        await self._repository.delete(project)
+
+        logger.info(
+            "Project deleted by administrator.",
+            project_id=project.id,
+            owner_id=project.owner_id,
         )

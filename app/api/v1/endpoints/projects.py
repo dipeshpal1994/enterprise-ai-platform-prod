@@ -98,6 +98,40 @@ async def list_projects(
 
 
 @router.get(
+    "/admin/all",
+    response_model=ProjectListResponse,
+)
+async def list_all_projects(
+    page: int = Query(
+        default=1,
+        ge=1,
+    ),
+    page_size: int = Query(
+        default=20,
+        ge=1,
+        le=100,
+    ),
+    current_user: User = Depends(require_admin),  # noqa: B008
+    service: ProjectService = Depends(get_project_service),  # noqa: B008
+) -> ProjectListResponse:
+    """
+    List all projects for administrators.
+    """
+
+    projects, total = await service.list_all_projects(
+        page=page,
+        page_size=page_size,
+    )
+
+    return ProjectListResponse(
+        items=[ProjectResponse.model_validate(project) for project in projects],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@router.get(
     "/{project_id}",
     response_model=ProjectResponse,
 )
@@ -110,21 +144,10 @@ async def get_project(
     Retrieve a project.
     """
 
-    try:
-        project = await service.get_project(
-            project_id=project_id,
-            owner_id=current_user.id,
-        )
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(exc),
-        ) from exc
-    except PermissionError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=str(exc),
-        ) from exc
+    project = await service.get_project(
+        project_id=project_id,
+        owner_id=current_user.id,
+    )
 
     return ProjectResponse.model_validate(project)
 
@@ -156,11 +179,6 @@ async def update_project(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
-    except PermissionError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=str(exc),
-        ) from exc
 
     return ProjectResponse.model_validate(project)
 
@@ -178,47 +196,8 @@ async def delete_project(
     Delete a project.
     """
 
-    try:
-        await service.delete_project(
-            project_id=project_id,
-            owner_id=current_user.id,
-        )
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(exc),
-        ) from exc
-    except PermissionError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=str(exc),
-        ) from exc
+    await service.delete_project_as_admin(
+        project_id=project_id,
+    )
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-@router.get(
-    "/admin/all",
-    response_model=ProjectListResponse,
-)
-async def list_all_projects(
-    page: int = Query(
-        default=1,
-        ge=1,
-    ),
-    page_size: int = Query(
-        default=20,
-        ge=1,
-        le=100,
-    ),
-    current_user: User = Depends(require_admin),  # noqa: B008
-    service: ProjectService = Depends(get_project_service),  # noqa: B008
-) -> ProjectListResponse:
-    """
-    List all projects (admin only).
-
-    Implementation will be completed in the next task when the
-    repository supports querying all projects.
-    """
-
-    raise NotImplementedError
