@@ -1,3 +1,8 @@
+from app.core.exceptions.agent import (
+    AgentAccessDeniedException,
+    AgentNotFoundException,
+    DuplicateAgentException,
+)
 from app.core.exceptions.auth import (
     AuthenticationError,
     InvalidCredentialsError,
@@ -20,7 +25,10 @@ from app.core.exceptions.user import (
 
 __all__ = [
     "AppException",
+    "AgentAccessDeniedException",
+    "AgentNotFoundException",
     "AuthenticationError",
+    "DuplicateAgentException",
     "InvalidCredentialsError",
     "InvalidRefreshTokenError",
     "UserAlreadyExistsError",

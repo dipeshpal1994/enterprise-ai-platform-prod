@@ -10,8 +10,10 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_db_session
+from app.repositories.agent_repository import AgentRepository
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.user_repository import UserRepository
+from app.services.agent_service import AgentService
 from app.services.auth_service import AuthService
 from app.services.project_service import ProjectService
 from app.services.user_service import UserService
@@ -50,7 +52,20 @@ def get_project_service(
     )
 
 
+def get_agent_service(
+    session: AsyncSession = Depends(get_db_session),
+) -> AgentService:
+    """
+    Return an AgentService instance.
+    """
+    return AgentService(
+        AgentRepository(session),
+        ProjectRepository(session),
+    )
+
+
 __all__ = [
+    "get_agent_service",
     "get_auth_service",
     "get_user_service",
     "get_project_service",

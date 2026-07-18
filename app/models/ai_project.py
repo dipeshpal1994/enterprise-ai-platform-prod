@@ -60,6 +60,12 @@ class AIProject(BaseModel):
         back_populates="projects",
     )
 
+    agents = relationship(
+        "AIAgent",
+        back_populates="project",
+        cascade="all, delete-orphan",
+    )
+
     def __repr__(self) -> str:
         """
         Return readable representation.

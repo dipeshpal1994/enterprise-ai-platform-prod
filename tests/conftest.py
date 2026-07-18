@@ -16,12 +16,15 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from app.core.enums import AgentType
 from app.core.security.hashing import password_hasher
 from app.core.security.jwt import jwt_manager
+from app.core.security.roles import UserRole
 from app.db.base import Base
 from app.db.session import get_db_session
 from app.main import app
 from app.repositories import (
+    AgentRepository,
     ProjectRepository,
     UserRepository,
 )
@@ -112,6 +115,45 @@ async def test_user(
     )
 
 
+@pytest_asyncio.fixture
+async def other_user(
+    db_session: AsyncSession,
+):
+    """
+    Create a second regular test user.
+    """
+
+    repository = UserRepository(db_session)
+
+    return await repository.create(
+        email="other@example.com",
+        hashed_password=password_hasher.hash(
+            "Password123!",
+        ),
+        full_name="Other User",
+    )
+
+
+@pytest_asyncio.fixture
+async def test_admin_user(
+    db_session: AsyncSession,
+):
+    """
+    Create an administrator test user.
+    """
+
+    repository = UserRepository(db_session)
+
+    return await repository.create(
+        email="admin@example.com",
+        hashed_password=password_hasher.hash(
+            "Password123!",
+        ),
+        full_name="Admin User",
+        role=UserRole.ADMIN,
+    )
+
+
 @pytest.fixture
 def access_token(
     test_user,
@@ -122,6 +164,19 @@ def access_token(
 
     return jwt_manager.create_access_token(
         subject=str(test_user.id),
+    )
+
+
+@pytest.fixture
+def admin_access_token(
+    test_admin_user,
+) -> str:
+    """
+    Generate a JWT access token for an administrator.
+    """
+
+    return jwt_manager.create_access_token(
+        subject=str(test_admin_user.id),
     )
 
 
@@ -140,4 +195,25 @@ async def test_project(
         owner_id=test_user.id,
         name="Test Project",
         description="Repository Fixture",
+    )
+
+
+@pytest_asyncio.fixture
+async def test_agent(
+    db_session: AsyncSession,
+    test_project,
+):
+    """
+    Create a test agent.
+    """
+
+    repository = AgentRepository(db_session)
+
+    return await repository.create(
+        project_id=test_project.id,
+        name="Test Agent",
+        description="Agent Fixture",
+        agent_type=AgentType.ASSISTANT,
+        system_prompt="You are a test assistant.",
+        configuration={},
     )

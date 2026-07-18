@@ -69,3 +69,55 @@ async def test_requires_authentication(
     response = await client.get("/api/v1/projects")
 
     assert response.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_regular_user_cannot_list_all_projects(
+    client: AsyncClient,
+    access_token: str,
+):
+    response = await client.get(
+        "/api/v1/projects/admin/all",
+        headers={
+            "Authorization": f"Bearer {access_token}",
+        },
+    )
+
+    assert response.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_admin_can_list_all_projects(
+    client: AsyncClient,
+    admin_access_token: str,
+    test_project,
+):
+    response = await client.get(
+        "/api/v1/projects/admin/all",
+        headers={
+            "Authorization": f"Bearer {admin_access_token}",
+        },
+    )
+
+    assert response.status_code == 200
+
+    body = response.json()
+
+    assert body["total"] >= 1
+    assert any(project["id"] == test_project.id for project in body["items"])
+
+
+@pytest.mark.asyncio
+async def test_admin_can_delete_project(
+    client: AsyncClient,
+    admin_access_token: str,
+    test_project,
+):
+    response = await client.delete(
+        f"/api/v1/projects/{test_project.id}",
+        headers={
+            "Authorization": f"Bearer {admin_access_token}",
+        },
+    )
+
+    assert response.status_code == 204

@@ -52,3 +52,19 @@ async def test_list_projects(
 
     assert total >= 1
     assert len(projects) >= 1
+
+
+@pytest.mark.asyncio
+async def test_list_all_projects(
+    db_session,
+    test_project,
+):
+    repository = ProjectRepository(db_session)
+
+    projects, total = await repository.list_all(
+        page=1,
+        page_size=20,
+    )
+
+    assert total >= 1
+    assert any(project.id == test_project.id for project in projects)
