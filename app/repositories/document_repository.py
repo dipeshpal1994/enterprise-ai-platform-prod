@@ -145,6 +145,24 @@ class DocumentRepository:
 
         return list(result.scalars().all())
 
+    async def list_chunks_by_ids(
+        self,
+        *,
+        chunk_ids: list[int],
+    ) -> list[DocumentChunk]:
+        """
+        Retrieve chunks by identifiers.
+        """
+
+        if not chunk_ids:
+            return []
+
+        result = await self.session.execute(
+            select(DocumentChunk).where(DocumentChunk.id.in_(chunk_ids))
+        )
+
+        return list(result.scalars().all())
+
     async def rollback(self) -> None:
         """
         Roll back the current transaction.

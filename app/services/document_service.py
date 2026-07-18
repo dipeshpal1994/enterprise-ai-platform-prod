@@ -20,6 +20,7 @@ from app.repositories.project_repository import ProjectRepository
 from app.services.base import BaseService
 from app.services.event_service import EventService
 from app.services.job_service import JobService
+from app.vectorstores import VectorStore, create_vector_store
 
 logger = get_logger(__name__)
 
@@ -52,6 +53,7 @@ class DocumentService(BaseService[DocumentRepository]):
         event_repository: EventRepository,
         chunker: TextChunker | None = None,
         embeddings: LocalEmbeddingService | None = None,
+        vector_store: VectorStore | None = None,
     ) -> None:
         super().__init__(repository)
         self._project_repository = project_repository
@@ -59,6 +61,7 @@ class DocumentService(BaseService[DocumentRepository]):
         self._events = EventService(event_repository)
         self._chunker = chunker or TextChunker()
         self._embeddings = embeddings or LocalEmbeddingService()
+        self._vector_store = vector_store or create_vector_store()
 
     async def ingest_document(
         self,
@@ -104,12 +107,24 @@ class DocumentService(BaseService[DocumentRepository]):
         chunks = self._chunker.split(content)
 
         for index, chunk_text in enumerate(chunks):
-            await self._repository.create_chunk(
+            embedding = self._embeddings.embed(chunk_text)
+            chunk = await self._repository.create_chunk(
                 document_id=document.id,
                 project_id=project_id,
                 chunk_index=index,
                 content=chunk_text,
-                embedding=self._embeddings.embed(chunk_text),
+                embedding=embedding,
+            )
+            await self._vector_store.upsert(
+                id=str(chunk.id),
+                vector=embedding,
+                payload={
+                    "chunk_id": chunk.id,
+                    "document_id": document.id,
+                    "project_id": project_id,
+                    "chunk_index": index,
+                    "content": chunk_text,
+                },
             )
 
         document.status = DocumentStatus.INDEXED
@@ -203,6 +218,33 @@ class DocumentService(BaseService[DocumentRepository]):
         await self._ensure_project_owner(project_id=project_id, owner_id=owner_id)
 
         query_embedding = self._embeddings.embed(query)
+        vector_results = await self._vector_store.search(
+            vector=query_embedding,
+            limit=top_k,
+        )
+
+        vector_chunk_ids: list[int] = []
+
+        for result in vector_results:
+            chunk_id = result.payload.get("chunk_id")
+
+            if isinstance(chunk_id, int):
+                vector_chunk_ids.append(chunk_id)
+
+        if vector_chunk_ids:
+            chunks_by_id = {
+                chunk.id: chunk
+                for chunk in await self._repository.list_chunks_by_ids(chunk_ids=vector_chunk_ids)
+            }
+            return [
+                DocumentSearchResult(
+                    chunk=chunks_by_id[chunk_id],
+                    score=vector_results[index].score,
+                )
+                for index, chunk_id in enumerate(vector_chunk_ids)
+                if chunk_id in chunks_by_id
+            ]
+
         chunks = await self._repository.list_chunks_by_project(project_id=project_id)
 
         results = [

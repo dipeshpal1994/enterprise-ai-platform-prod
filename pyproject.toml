@@ -26,9 +26,29 @@ dependencies = [
     "python-jose[cryptography]>=3.5",
     "bcrypt>=5.0",
     "python-multipart>=0.0.20",
+    "httpx>=0.28",
 ]
 
 [project.optional-dependencies]
+ai = [
+    "langchain>=0.3",
+    "langgraph>=0.2",
+    "openai>=1.0",
+]
+infra = [
+    "redis>=5.0",
+    "aiokafka>=0.10",
+    "qdrant-client>=1.12",
+]
+observability = [
+    "opentelemetry-api>=1.27",
+    "opentelemetry-sdk>=1.27",
+    "opentelemetry-exporter-otlp>=1.27",
+    "prometheus-client>=0.20",
+]
+all = [
+    "enterprise-ai-platform[ai,infra,observability]",
+]
 dev = [
     "pytest>=8.4",
     "pytest-asyncio>=1.1",

@@ -22,6 +22,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.core.logging import get_logger
+from app.observability import configure_tracing
 
 logger = get_logger(__name__)
 
@@ -40,15 +41,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
 
     logger.info("Application startup initiated.")
-
-    #
-    # Future startup initialization:
-    #
-    # await initialize_database()
-    # await initialize_redis()
-    # await initialize_kafka()
-    # await initialize_qdrant()
-    #
+    configure_tracing()
 
     logger.info("Application startup completed.")
 
@@ -57,13 +50,5 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     finally:
         logger.info("Application shutdown initiated.")
-
-        #
-        # Future cleanup:
-        #
-        # await close_database()
-        # await close_redis()
-        # await close_kafka()
-        #
 
         logger.info("Application shutdown completed.")

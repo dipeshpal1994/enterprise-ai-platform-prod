@@ -111,6 +111,9 @@ class Settings(BaseSettings):
 
     redis_host: str = "localhost"
     redis_port: int = 6379
+    redis_db: int = 0
+    redis_url: str | None = None
+    redis_enabled: bool = False
 
     #
     # -------------------------------------------------------------------------
@@ -119,6 +122,7 @@ class Settings(BaseSettings):
     #
 
     kafka_bootstrap_servers: str = "localhost:9092"
+    kafka_enabled: bool = False
 
     #
     # -------------------------------------------------------------------------
@@ -127,6 +131,9 @@ class Settings(BaseSettings):
     #
 
     qdrant_url: str = "http://localhost:6333"
+    qdrant_collection: str = "enterprise_ai_documents"
+    qdrant_enabled: bool = False
+    vector_dimensions: int = 64
 
     #
     # -------------------------------------------------------------------------
@@ -145,6 +152,7 @@ class Settings(BaseSettings):
     #
 
     otel_exporter_otlp_endpoint: str = "http://localhost:4318"
+    otel_enabled: bool = False
 
     #
     # -------------------------------------------------------------------------
@@ -153,6 +161,8 @@ class Settings(BaseSettings):
     #
 
     openai_api_key: str = ""
+    llm_provider: str = "local"
+    llm_model: str = "gpt-4o-mini"
 
     @property
     def database_url(self) -> str:
@@ -168,6 +178,16 @@ class Settings(BaseSettings):
             f"@{self.postgres_host}:{self.postgres_port}"
             f"/{self.postgres_db}"
         )
+
+    @property
+    def effective_redis_url(self) -> str:
+        """
+        Return the configured Redis connection URL.
+        """
+        if self.redis_url:
+            return self.redis_url
+
+        return f"redis://{self.redis_host}:{self.redis_port}/{self.redis_db}"
 
 
 @lru_cache

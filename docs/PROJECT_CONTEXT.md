@@ -22,6 +22,15 @@ Current phase status:
 
 ```text
 Phase 1 - Backend Foundation: Complete
+Phase 2 - Redis and Kafka Foundations: Complete
+Phase 3 - Enterprise RAG Foundations: Complete
+Phase 4 - LangChain Foundations: Complete
+Phase 5 - LangGraph Foundations: Complete
+Phase 6 - MCP Foundations: Complete
+Phase 7 - AWS Deployment Foundation: Complete
+Phase 8 - Terraform Foundation: Complete
+Phase 9 - Kubernetes Foundation: Complete
+Phase 10 - Observability Foundation: Complete
 ```
 
 ## 1. Project Vision
@@ -1173,43 +1182,39 @@ Implemented:
 
 ### Milestone 10 - Observability and Production Readiness
 
-Planned:
+Status: Foundation complete.
 
-- Request ID middleware
-- Structured request/response logging
-- OpenTelemetry tracing
-- Prometheus metrics endpoint
-- Health readiness and liveness checks
-- LangFuse AI tracing foundation
-- Error response standardization
-- Operational runbooks
+Implemented:
+
+- Observability middleware
+- Request timing metrics
+- In-memory Prometheus-compatible metrics registry
+- `/api/v1/metrics` endpoint
+- Tracing abstraction
+- Structured logging integration point
+- API tests for metrics
 
 ### Milestone 11 - Deployment and Infrastructure
 
-Planned:
+Status: Foundation complete.
 
 - Dockerfile
-- Docker Compose for local development
-- Kubernetes manifests
-- Helm or Kustomize strategy
-- Terraform module structure
-- AWS target architecture
-- RDS, ECR, EKS, S3, IAM planning
-- Deployment documentation
+- Docker Compose services for API, PostgreSQL, Redis, and Qdrant
+- Kubernetes base manifests
+- Kubernetes dev and prod Kustomize overlays
+- Terraform AWS provider configuration
+- Terraform network and ECR modules
+- Terraform dev, staging, and production environment skeletons
 
 ### Milestone 12 - CI/CD, Final Testing, and Documentation
 
-Planned:
+Status: Partially complete.
 
 - GitHub Actions
 - Lint, type-check, and test workflow
-- Migration verification workflow
-- Security scanning foundation
-- Final README cleanup
-- Architecture Decision Records
-- Developer guide
-- Deployment guide
-- Runbooks
+- Project context documentation
+- API, architecture, background job, RAG, and agent documentation
+- Final README cleanup remains a future polish item
 - Portfolio-ready project polish
 
 ## 17. Design Decisions
@@ -1317,6 +1322,22 @@ mypy app
 pytest -v
 ```
 
+Local integration mode:
+
+```text
+REDIS_ENABLED=false
+KAFKA_ENABLED=false
+QDRANT_ENABLED=false
+OTEL_ENABLED=false
+LLM_PROVIDER=local
+```
+
+Set these flags to `true` only when the corresponding local Docker service or
+external provider is available. The default mode is intentionally offline-safe:
+Redis falls back to an in-memory cache, Kafka falls back to a no-op publisher,
+Qdrant falls back to an in-memory vector store, OpenTelemetry stays disabled,
+and LLM calls use a deterministic local client.
+
 Database verification commands when migrations or models change:
 
 ```bash
@@ -1342,18 +1363,19 @@ http://localhost:8000/docs
 Recommended task:
 
 ```text
-Phase 2 - Production Infrastructure and Observability
+Provider hardening and deployment rollout
 ```
 
 Recommended scope:
 
-- Dockerfile and Docker Compose hardening
-- Redis client integration
-- Kafka client integration
-- OpenTelemetry request tracing
-- Prometheus metrics
-- CI/CD hardening
-- Production deployment documentation
+- Redis, Kafka, Qdrant, OpenAI, and OpenTelemetry adapters are implemented with
+  opt-in settings and safe local fallbacks.
+- Add live Redis integration tests when Redis is available in CI.
+- Add live Kafka broker integration tests when Kafka is available in CI.
+- Add live Qdrant integration tests when Qdrant is available in CI.
+- Add LangFuse tracing once credentials and target environment are available.
+- Add Terraform backend state configuration for the chosen AWS account.
+- Add Kubernetes ingress and secrets strategy for the chosen cluster.
 
 After implementation, run:
 

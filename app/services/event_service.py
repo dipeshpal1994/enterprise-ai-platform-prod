@@ -5,6 +5,7 @@ Platform event service.
 from __future__ import annotations
 
 from app.core.enums import EventType
+from app.kafka import EventPublisher, create_event_publisher
 from app.models.platform_event import PlatformEvent
 from app.repositories.event_repository import EventRepository
 from app.services.base import BaseService
@@ -14,6 +15,14 @@ class EventService(BaseService[EventRepository]):
     """
     Business logic for durable platform events.
     """
+
+    def __init__(
+        self,
+        repository: EventRepository,
+        publisher: EventPublisher | None = None,
+    ) -> None:
+        super().__init__(repository)
+        self._publisher = publisher or create_event_publisher()
 
     async def publish(
         self,
@@ -27,12 +36,25 @@ class EventService(BaseService[EventRepository]):
         Store an event for future Kafka publication.
         """
 
-        return await self._repository.create(
+        event = await self._repository.create(
             event_type=event_type,
             topic=topic,
             aggregate_id=aggregate_id,
             payload=payload,
         )
+
+        await self._publisher.publish(
+            topic=topic,
+            key=aggregate_id,
+            payload={
+                "id": event.id,
+                "event_type": event.event_type.value,
+                "aggregate_id": event.aggregate_id,
+                "payload": event.payload,
+            },
+        )
+
+        return event
 
     async def list_unprocessed(
         self,

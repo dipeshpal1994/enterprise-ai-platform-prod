@@ -20,6 +20,9 @@ Future middleware includes:
 """
 
 from fastapi import FastAPI
+from starlette.middleware.gzip import GZipMiddleware
+
+from app.observability import ObservabilityMiddleware
 
 
 def register_middleware(app: FastAPI) -> None:
@@ -31,21 +34,5 @@ def register_middleware(app: FastAPI) -> None:
             FastAPI application instance.
     """
 
-    #
-    # Future middleware registration examples:
-    #
-    # app.add_middleware(
-    #     CORSMiddleware,
-    #     allow_origins=[...],
-    #     allow_credentials=True,
-    #     allow_methods=["*"],
-    #     allow_headers=["*"],
-    # )
-    #
-    # app.add_middleware(GZipMiddleware)
-    #
-    # app.add_middleware(RequestLoggingMiddleware)
-    #
-    # app.add_middleware(CorrelationIdMiddleware)
-    #
-    pass
+    app.add_middleware(GZipMiddleware)
+    app.add_middleware(ObservabilityMiddleware)
