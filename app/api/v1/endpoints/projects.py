@@ -5,19 +5,17 @@ Project endpoints.
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import ProjectStatus
 from app.core.security.permissions import require_admin, require_user
-from app.db.session import get_db_session
 from app.models.user import User
-from app.repositories.project_repository import ProjectRepository
 from app.schemas.project import (
     ProjectCreate,
     ProjectListResponse,
     ProjectResponse,
     ProjectUpdate,
 )
+from app.services.dependencies import get_project_service
 from app.services.project_service import ProjectService
 
 router = APIRouter(
@@ -34,14 +32,11 @@ router = APIRouter(
 async def create_project(
     request: ProjectCreate,
     current_user: User = Depends(require_user),  # noqa: B008
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: ProjectService = Depends(get_project_service),  # noqa: B008
 ) -> ProjectResponse:
     """
     Create a new AI project.
     """
-
-    repository = ProjectRepository(session)
-    service = ProjectService(repository)
 
     try:
         project = await service.create_project(
@@ -80,14 +75,11 @@ async def list_projects(
         le=100,
     ),
     current_user: User = Depends(require_user),  # noqa: B008
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: ProjectService = Depends(get_project_service),  # noqa: B008
 ) -> ProjectListResponse:
     """
     List projects owned by the authenticated user.
     """
-
-    repository = ProjectRepository(session)
-    service = ProjectService(repository)
 
     projects, total = await service.list_projects(
         owner_id=current_user.id,
@@ -112,14 +104,11 @@ async def list_projects(
 async def get_project(
     project_id: int,
     current_user: User = Depends(require_user),  # noqa: B008
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: ProjectService = Depends(get_project_service),  # noqa: B008
 ) -> ProjectResponse:
     """
     Retrieve a project.
     """
-
-    repository = ProjectRepository(session)
-    service = ProjectService(repository)
 
     try:
         project = await service.get_project(
@@ -148,14 +137,11 @@ async def update_project(
     project_id: int,
     request: ProjectUpdate,
     current_user: User = Depends(require_user),  # noqa: B008
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: ProjectService = Depends(get_project_service),  # noqa: B008
 ) -> ProjectResponse:
     """
     Update a project.
     """
-
-    repository = ProjectRepository(session)
-    service = ProjectService(repository)
 
     try:
         project = await service.update_project(
@@ -186,14 +172,11 @@ async def update_project(
 async def delete_project(
     project_id: int,
     current_user: User = Depends(require_admin),  # noqa: B008
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: ProjectService = Depends(get_project_service),  # noqa: B008
 ) -> Response:
     """
     Delete a project.
     """
-
-    repository = ProjectRepository(session)
-    service = ProjectService(repository)
 
     try:
         await service.delete_project(
@@ -229,7 +212,7 @@ async def list_all_projects(
         le=100,
     ),
     current_user: User = Depends(require_admin),  # noqa: B008
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: ProjectService = Depends(get_project_service),  # noqa: B008
 ) -> ProjectListResponse:
     """
     List all projects (admin only).

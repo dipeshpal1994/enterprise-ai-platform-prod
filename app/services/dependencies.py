@@ -1,5 +1,7 @@
 """
 Service dependency providers.
+
+Provides FastAPI dependency factories for application services.
 """
 
 from __future__ import annotations
@@ -19,27 +21,37 @@ def get_auth_service(
     session: AsyncSession = Depends(get_db_session),
 ) -> AuthService:
     """
-    Authentication service dependency.
+    Return an AuthService instance.
     """
-    repository = UserRepository(session)
-    return AuthService(repository)
+    return AuthService(
+        UserRepository(session),
+    )
 
 
 def get_user_service(
     session: AsyncSession = Depends(get_db_session),
 ) -> UserService:
     """
-    User service dependency.
+    Return a UserService instance.
     """
-    repository = UserRepository(session)
-    return UserService(repository)
+    return UserService(
+        UserRepository(session),
+    )
 
 
 def get_project_service(
     session: AsyncSession = Depends(get_db_session),
 ) -> ProjectService:
     """
-    Project service dependency.
+    Return a ProjectService instance.
     """
-    repository = ProjectRepository(session)
-    return ProjectService(repository)
+    return ProjectService(
+        ProjectRepository(session),
+    )
+
+
+__all__ = [
+    "get_auth_service",
+    "get_user_service",
+    "get_project_service",
+]

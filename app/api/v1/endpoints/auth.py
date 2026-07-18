@@ -7,7 +7,6 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from jose import JWTError
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import (
     InvalidCredentialsError,
@@ -17,9 +16,7 @@ from app.core.exceptions import (
     UserNotFoundError,
 )
 from app.core.security.dependencies import get_current_active_user
-from app.db.session import get_db_session
 from app.models.user import User
-from app.repositories.user_repository import UserRepository
 from app.schemas.auth import (
     LoginRequest,
     RefreshTokenRequest,
@@ -28,6 +25,7 @@ from app.schemas.auth import (
     UserResponse,
 )
 from app.services.auth_service import AuthService
+from app.services.dependencies import get_auth_service
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -39,14 +37,11 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 )
 async def register(
     request: RegisterRequest,
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: AuthService = Depends(get_auth_service),  # noqa: B008
 ) -> UserResponse:
     """
     Register a new user.
     """
-
-    repository = UserRepository(session)
-    service = AuthService(repository)
 
     try:
         user = await service.register(
@@ -69,14 +64,11 @@ async def register(
 )
 async def login(
     request: LoginRequest,
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: AuthService = Depends(get_auth_service),  # noqa: B008
 ) -> TokenResponse:
     """
     Authenticate a user.
     """
-
-    repository = UserRepository(session)
-    service = AuthService(repository)
 
     try:
         access_token, refresh_token = await service.authenticate(
@@ -105,7 +97,7 @@ async def login(
 )
 async def oauth2_login(
     form_data: OAuth2PasswordRequestForm = Depends(),  # noqa: B008
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: AuthService = Depends(get_auth_service),  # noqa: B008
 ) -> TokenResponse:
     """
     OAuth2-compatible login endpoint.
@@ -114,9 +106,6 @@ async def oauth2_login(
 
     Username field represents the user's email address.
     """
-
-    repository = UserRepository(session)
-    service = AuthService(repository)
 
     try:
         access_token, refresh_token = await service.authenticate(
@@ -145,14 +134,11 @@ async def oauth2_login(
 )
 async def refresh_token(
     request: RefreshTokenRequest,
-    session: AsyncSession = Depends(get_db_session),  # noqa: B008
+    service: AuthService = Depends(get_auth_service),  # noqa: B008
 ) -> TokenResponse:
     """
     Generate a new access token using a refresh token.
     """
-
-    repository = UserRepository(session)
-    service = AuthService(repository)
 
     try:
         access_token = await service.refresh_access_token(
