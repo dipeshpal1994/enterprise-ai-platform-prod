@@ -166,9 +166,16 @@ class AuthService(BaseService[UserRepository]):
                 "User account is disabled.",
             )
 
-        return jwt_manager.create_access_token(
+        access_token = jwt_manager.create_access_token(
             subject=str(user.id),
         )
+
+        logger.info(
+            "Access token refreshed.",
+            user_id=user.id,
+        )
+
+        return access_token
 
     async def get_user(
         self,

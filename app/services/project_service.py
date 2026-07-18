@@ -12,9 +12,12 @@ from app.core.exceptions import (
     ProjectAccessDeniedException,
     ProjectNotFoundException,
 )
+from app.core.logging import get_logger
 from app.models.ai_project import AIProject
 from app.repositories.project_repository import ProjectRepository
 from app.services.base import BaseService
+
+logger = get_logger(__name__)
 
 
 class ProjectService(BaseService[ProjectRepository]):
@@ -51,12 +54,20 @@ class ProjectService(BaseService[ProjectRepository]):
             raise DuplicateProjectException(name)
 
         try:
-            return await self._repository.create(
+            project = await self._repository.create(
                 owner_id=owner_id,
                 name=name,
                 description=description,
                 status=ProjectStatus.DRAFT,
             )
+
+            logger.info(
+                "Project created.",
+                project_id=project.id,
+                owner_id=owner_id,
+            )
+
+            return project
         except Exception:
             await self._repository.rollback()
             raise
@@ -140,7 +151,14 @@ class ProjectService(BaseService[ProjectRepository]):
         if status is not None:
             project.status = status
 
-        return await self._repository.update(project)
+        updated_project = await self._repository.update(project)
+
+        logger.info(
+            "Project updated.",
+            project_id=updated_project.id,
+        )
+
+        return updated_project
 
     async def delete_project(
         self,
@@ -158,3 +176,9 @@ class ProjectService(BaseService[ProjectRepository]):
         )
 
         await self._repository.delete(project)
+
+        logger.info(
+            "Project deleted.",
+            project_id=project.id,
+            owner_id=owner_id,
+        )
