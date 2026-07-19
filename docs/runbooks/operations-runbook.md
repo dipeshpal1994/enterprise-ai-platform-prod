@@ -43,7 +43,7 @@ make --version
 From the repository root:
 
 ```bash
-cd /Users/dipeshpal/enterprise-ai-platform
+cd "/Users/dipeshpal/My Files/B-Drive/Career/Job/PYPROJ/enterprise-ai-platform"
 python3.12 -m venv venv
 source venv/bin/activate
 make install

@@ -5,7 +5,7 @@ This is the living source of truth for Codex, ChatGPT, and maintainers.
 Repository root:
 
 ```text
-/Users/dipeshpal/enterprise-ai-platform
+/Users/dipeshpal/My Files/B-Drive/Career/Job/PYPROJ/enterprise-ai-platform
 ```
 
 Last updated:
