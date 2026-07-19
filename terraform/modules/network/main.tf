@@ -13,7 +13,19 @@ resource "aws_vpc" "this" {
   enable_dns_support   = true
 
   tags = {
-    Name = var.name
+    Name        = var.name
+    Application = "enterprise-ai-platform"
+    ManagedBy   = "terraform"
+  }
+}
+
+resource "aws_default_security_group" "this" {
+  vpc_id = aws_vpc.this.id
+
+  tags = {
+    Name        = "${var.name}-default-deny"
+    Application = "enterprise-ai-platform"
+    ManagedBy   = "terraform"
   }
 }
 

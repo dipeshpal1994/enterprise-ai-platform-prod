@@ -1,11 +1,8 @@
 """
 Logging configuration.
 
-This module configures the application's structured logging.
-
-The configuration is intentionally centralized so that future
-OpenTelemetry processors, JSON logging, or external logging
-backends can be added without changing application code.
+The application uses structlog so development can use readable console output
+while production can emit machine-parseable JSON logs.
 """
 
 import logging
@@ -17,17 +14,18 @@ from app.core.config import settings
 
 
 def configure_logging() -> None:
-    """
-    Configure application logging.
-
-    This function should be called once during application startup.
-    """
-
+    """Configure process-wide structured logging."""
     logging.basicConfig(
-        level=getattr(logging, settings.log_level.upper()),
+        level=getattr(logging, settings.log_level),
         format="%(message)s",
         stream=sys.stdout,
     )
+
+    renderer: structlog.types.Processor
+    if settings.log_json or settings.is_production:
+        renderer = structlog.processors.JSONRenderer()
+    else:
+        renderer = structlog.dev.ConsoleRenderer()
 
     structlog.configure(
         processors=[
@@ -36,7 +34,7 @@ def configure_logging() -> None:
             structlog.processors.add_log_level,
             structlog.processors.StackInfoRenderer(),
             structlog.processors.format_exc_info,
-            structlog.dev.ConsoleRenderer(),
+            renderer,
         ],
         logger_factory=structlog.stdlib.LoggerFactory(),
         wrapper_class=structlog.stdlib.BoundLogger,

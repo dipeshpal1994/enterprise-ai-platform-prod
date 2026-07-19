@@ -19,6 +19,24 @@ It covers the implemented Phase 1-10 platform:
 - Redis/Kafka/Qdrant/OpenAI/OpenTelemetry adapter modes
 - Docker, Kubernetes, Terraform verification
 
+## Production Readiness Checklist
+
+Before pushing or deploying, verify:
+
+```bash
+git status --short
+git ls-files venv .venv
+git grep -n -I -E 'OPENAI_API_KEY=[A-Za-z0-9]|AWS_SECRET_ACCESS_KEY|PRIVATE KEY|BEGIN RSA|BEGIN OPENSSH|ghp_|sk-[A-Za-z0-9]' -- . ':!venv' ':!.venv'
+```
+
+Expected:
+
+- no tracked virtual environment files
+- no real secrets
+- only placeholder values in committed examples
+
+See `docs/production-readiness.md` for the complete release gate.
+
 ## 1. Prerequisites
 
 Install:
@@ -43,10 +61,10 @@ make --version
 From the repository root:
 
 ```bash
-cd "/Users/dipeshpal/My Files/B-Drive/Career/Job/PYPROJ/enterprise-ai-platform"
+cd "/Users/dipeshpal/My Files/B-Drive/Career/Job/PYPROJ/enterprise-ai-platform-prod"
 python3.12 -m venv venv
 source venv/bin/activate
-make install
+pip install -e ".[dev,all]"
 cp .env.example .env
 ```
 

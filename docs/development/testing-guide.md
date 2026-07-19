@@ -12,6 +12,16 @@ postgresql+psycopg://postgres:postgres@localhost:5433/enterprise_ai_test
 
 The test database must be separate from the development database.
 
+## CI Dependency Profile
+
+CI installs:
+
+```bash
+pip install -e ".[dev,all]"
+```
+
+The `all` extra is required because the test suite validates optional provider boundaries for Redis, Kafka, Qdrant, LLM, and observability modules even when local fallback mode is used.
+
 ## Run Tests
 
 ```bash

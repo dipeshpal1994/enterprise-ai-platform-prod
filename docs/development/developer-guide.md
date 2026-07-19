@@ -8,7 +8,7 @@ Phase 1-10 local platform.
 ```bash
 python3.12 -m venv venv
 source venv/bin/activate
-make install
+pip install -e ".[dev,all]"
 cp .env.example .env
 ```
 
@@ -85,3 +85,24 @@ app/observability metrics and tracing
 - Phase 8: Terraform module and environment foundation.
 - Phase 9: Kubernetes manifests and overlays.
 - Phase 10: structured logging, request IDs, metrics, and optional OpenTelemetry.
+
+## Production Hygiene
+
+Before committing:
+
+```bash
+git status --short
+git ls-files venv .venv
+```
+
+Expected tracked virtual environment count is zero. Do not commit `.env`, virtual environments, generated caches, private keys, or real provider credentials.
+
+Repository policy files:
+
+```text
+CONTRIBUTING.md
+SECURITY.md
+CHANGELOG.md
+.github/CODEOWNERS
+docs/production-readiness.md
+```

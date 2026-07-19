@@ -61,3 +61,18 @@ terraform plan
 - Phase 8: Terraform module and environment foundation.
 - Phase 9: Kubernetes manifests and overlays.
 - Phase 10: structured logging, request IDs, metrics, and optional OpenTelemetry.
+
+## Production Controls
+
+The Terraform foundation includes production-oriented defaults:
+
+- AWS provider version pinning through `terraform/shared/versions.tf`.
+- Environment separation under `terraform/environments/dev`, `staging`, and `production`.
+- ECR image scanning on push.
+- ECR immutable image tags to prevent accidental tag overwrite.
+- ECR AES256 encryption.
+- ECR lifecycle policy for untagged image cleanup and tagged image retention.
+- VPC DNS support and hostnames enabled.
+- Default VPC security group managed as deny-by-default.
+
+Before real deployment, add remote state, state locking, IAM boundaries, private subnets, NAT, RDS, EKS, and environment-specific variables.

@@ -1,18 +1,31 @@
 
-__pycache__/
-*.py[cod]
+# Local environments and secrets
+venv/
 .venv/
 .env
+.env.*
+!.env.example
+# Python/tool caches
+__pycache__/
+*.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
 htmlcov/
+# Build artifacts
+dist/
+build/
+*.egg-info/
+# IDE and OS files
 .idea/
 .vscode/*
 !.vscode/.gitkeep
 .DS_Store
-dist/
-build/
-*.egg-info/
-venv/
+# Local keys and generated secrets
+*.pem
+*.key
+id_rsa
+id_ed25519
+*credentials*
+*secret.local*

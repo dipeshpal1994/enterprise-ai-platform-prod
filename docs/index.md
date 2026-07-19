@@ -44,6 +44,7 @@ implementation through Phase 10.
 | `docs/deployment/terraform-aws.md` | Terraform AWS foundation |
 | `docs/runbooks/operations-runbook.md` | Operational procedures |
 | `docs/runbooks/local-troubleshooting.md` | Local failure recovery |
+| `docs/production-readiness.md` | Production readiness controls and release gates |
 
 ## Standard Verification
 

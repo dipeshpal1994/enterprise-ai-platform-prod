@@ -5,13 +5,13 @@ This is the living source of truth for Codex, ChatGPT, and maintainers.
 Repository root:
 
 ```text
-/Users/dipeshpal/My Files/B-Drive/Career/Job/PYPROJ/enterprise-ai-platform
+/Users/dipeshpal/My Files/B-Drive/Career/Job/PYPROJ/enterprise-ai-platform-prod
 ```
 
 Last updated:
 
 ```text
-2026-07-18
+2026-07-19
 ```
 
 ## Project Goal
@@ -93,6 +93,21 @@ Service Layer
 - `DocumentChunk`
 - `BackgroundJob`
 - `PlatformEvent`
+
+## Production Runtime Controls
+
+Runtime controls added for production-grade operation:
+
+```text
+DB_POOL_SIZE=10
+DB_MAX_OVERFLOW=20
+DB_POOL_RECYCLE_SECONDS=3600
+DB_POOL_PRE_PING=true
+DB_STATEMENT_TIMEOUT_MS=30000
+LOG_JSON=true
+```
+
+`APP_ENV=production` validates unsafe settings at startup, including placeholder secrets, debug mode, and invalid OpenAI provider configuration.
 
 ## Provider Modes
 
@@ -204,6 +219,18 @@ The latest verified suite passes:
 ```text
 97 tests passed
 ```
+
+
+## Production Readiness Baseline
+
+Current production-grade repository controls:
+
+- `venv/`, `.venv/`, `.env`, `.env.*`, caches, build outputs, and local key files are ignored.
+- The Docker runtime image uses Python 3.12, installs optional provider dependencies, runs as a non-root `app` user, and exposes a health check.
+- Docker Compose defines PostgreSQL, Redis, Qdrant, API health checks, persistent volumes, and startup ordering.
+- CI runs Ruff, Ruff format check, MyPy, and PyTest after installing `.[dev,all]`.
+- Kubernetes sample secrets are placeholders only and must be replaced through a managed secret workflow before production.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/CODEOWNERS`, and `docs/production-readiness.md` are part of the repository governance layer.
 
 ## Production Completion Notes
 

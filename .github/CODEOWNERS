@@ -1,0 +1,11 @@
+# Default repository owner.
+* @dipeshpal1994
+
+# Architecture and operations docs.
+/docs/ @dipeshpal1994
+/terraform/ @dipeshpal1994
+/kubernetes/ @dipeshpal1994
+
+# Application source and tests.
+/app/ @dipeshpal1994
+/tests/ @dipeshpal1994

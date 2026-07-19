@@ -53,12 +53,17 @@ planned Phase 1-10 scope.
 - Request IDs
 - Prometheus-compatible metrics endpoint
 - Optional OpenTelemetry exporter wiring
-- Dockerfile
-- Docker Compose
+- Production-hardened Dockerfile with non-root runtime user
+- Docker Compose with service health checks
 - Kubernetes base manifests and dev/prod overlays
 - Terraform AWS foundation
 - GitHub Actions CI
 - Extensive tests and documentation
+- Repository governance files: `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/CODEOWNERS`
+- Production readiness checklist and release gates
+- Database pool controls, production config validation, and JSON logging
+- Kubernetes workload security context, resource limits, rolling updates, and disruption budget
+- Terraform ECR immutability, scan-on-push, encryption, lifecycle policy, and deny-by-default VPC security group foundation
 
 ## Architecture
 
@@ -128,7 +133,7 @@ available.
 ```bash
 python3.12 -m venv venv
 source venv/bin/activate
-make install
+pip install -e ".[dev,all]"
 cp .env.example .env
 docker compose up -d postgres redis qdrant
 venv/bin/alembic upgrade head
@@ -177,6 +182,19 @@ Important references:
 - `docs/deployment/terraform-aws.md`
 - `docs/observability.md`
 - `docs/runbooks/operations-runbook.md`
+- `docs/production-readiness.md`
+
+## Production Readiness
+
+The repository now includes production-oriented hygiene controls:
+
+- `venv/`, `.venv/`, `.env`, generated caches, key files, and build artifacts are ignored.
+- Docker builds run the API as a non-root user and include a container health check.
+- Docker Compose waits for PostgreSQL health before starting the API.
+- CI installs `.[dev,all]` so optional provider boundaries covered by tests are available.
+- Kubernetes sample secrets are explicitly documented as example-only placeholders.
+- Repository governance is captured in `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, and `.github/CODEOWNERS`.
+- `docs/production-readiness.md` defines the release, deployment, and secret-review gates.
 
 ## Production Completion Notes
 

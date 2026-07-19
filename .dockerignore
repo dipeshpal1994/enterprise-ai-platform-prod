@@ -8,6 +8,17 @@ __pycache__
 venv
 .venv
 .env
+.env.*
+!.env.example
+.coverage
+htmlcov
 build
 dist
 *.egg-info
+.idea
+.vscode
+.DS_Store
+docs
+terraform
+kubernetes
+tests
